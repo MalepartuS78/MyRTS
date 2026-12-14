@@ -6,6 +6,9 @@
   <meta name="theme-color" content="#141820" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <link rel="icon" href="../favicon.ico" sizes="any" />
+  <link rel="icon" type="image/png" sizes="32x32" href="../icons/favicon-32x32.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="../icons/apple-touch-icon.png" />
   <title>1240: Бросок на Неву — Пилот 1:1</title>
   <style>
     :root {
@@ -78,6 +81,19 @@
       flex-wrap: wrap;
     }
 
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 8px;
+      border: 1px solid var(--accent-gold);
+    }
+
     .title-block h1 {
       font-size: 1.05rem;
       letter-spacing: 0.03em;
@@ -123,6 +139,7 @@
       align-items: center;
       margin-bottom: 12px;
       gap: 8px;
+      flex-wrap: wrap;
     }
 
     .card-title {
@@ -148,7 +165,12 @@
       background: rgba(200, 75, 49, 0.16);
     }
 
-    /* Stats grid */
+    .badge.camp {
+      border-color: var(--accent-green);
+      color: #a6e3ba;
+      background: rgba(78, 154, 103, 0.16);
+    }
+
     .stats-grid {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
@@ -193,7 +215,6 @@
       transition: width 0.4s ease;
     }
 
-    /* Map SVG */
     .map-wrap {
       background: #11161f;
       border: 1px solid var(--border);
@@ -219,7 +240,6 @@
       color: var(--text-muted);
     }
 
-    /* Pace selector */
     .pace-row {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
@@ -255,21 +275,37 @@
       font-weight: 600;
     }
 
-    button.primary {
-      background: linear-gradient(135deg, #b88228, #d4a34b);
-      color: #141820;
-      border: none;
-      font-weight: 700;
-    }
-
-    button.danger {
-      background: rgba(200, 75, 49, 0.2);
-      border-color: var(--accent-red);
-      color: #ffb4a4;
+    button.camp-btn {
+      border-color: var(--accent-green);
+      background: rgba(78, 154, 103, 0.16);
+      color: #c8f5d6;
       font-weight: 600;
     }
 
-    /* Event cards */
+    .camp-banner {
+      margin-top: 12px;
+      padding: 12px;
+      border-radius: 10px;
+      background: rgba(78, 154, 103, 0.12);
+      border: 1px solid rgba(78, 154, 103, 0.45);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .camp-banner strong {
+      display: block;
+      font-size: 0.9rem;
+      color: #c8f5d6;
+    }
+
+    .camp-banner span {
+      font-size: 0.8rem;
+      color: #b7c4bd;
+    }
+
     .event-card {
       background: var(--bg-card-alt);
       border-left: 4px solid var(--accent-gold);
@@ -312,7 +348,6 @@
       margin-top: 3px;
     }
 
-    /* Patrol / Micro-actions */
     .actions-grid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
@@ -342,7 +377,6 @@
       margin-top: 4px;
     }
 
-    /* Chronicle log */
     .log-list {
       display: grid;
       gap: 8px;
@@ -366,7 +400,6 @@
       margin-right: 6px;
     }
 
-    /* Debug / Time-warp bar */
     .debug-bar {
       position: fixed;
       bottom: 0;
@@ -405,7 +438,6 @@
       border-radius: 7px;
     }
 
-    /* Modal for patrol/battle */
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -448,9 +480,12 @@
 
 <header>
   <div class="top-bar">
-    <div class="title-block">
-      <h1>1240: БРОСОК НА НЕВУ</h1>
-      <div class="sub">Акт I · Глава 1 · Реальное время 1:1</div>
+    <div class="brand-group">
+      <img src="../icons/icon-192.png" alt="Герб дружины" class="brand-icon" />
+      <div class="title-block">
+        <h1>1240: БРОСОК НА НЕВУ</h1>
+        <div class="sub">Акт I · Глава 1 · Реальное время 1:1</div>
+      </div>
     </div>
     <div class="clock-pill">
       <span id="phase-icon">☀️</span>
@@ -461,12 +496,10 @@
 </header>
 
 <main class="container">
-
-  <!-- Состояние дружины -->
   <section class="card">
     <div class="card-header">
       <span class="card-title">Дружина князя Александра</span>
-      <span id="campaign-day-badge" class="badge">День похода 1 из 4</span>
+      <span id="posture-badge" class="badge">На марше</span>
     </div>
     <div class="stats-grid">
       <div class="stat-box">
@@ -492,7 +525,6 @@
     </div>
   </section>
 
-  <!-- Карта похода -->
   <section class="card">
     <div class="card-header">
       <span class="card-title">Маршрут похода (Новгород → Ижора)</span>
@@ -501,18 +533,15 @@
 
     <div class="map-wrap">
       <svg id="campaign-map" viewBox="0 0 760 220">
-        <!-- Реки и водоемы -->
         <path d="M 55 185 Q 150 155, 235 130 T 430 95 Q 540 95, 705 55" fill="none" stroke="#243b55" stroke-width="18" stroke-linecap="round" />
         <ellipse cx="445" cy="92" rx="68" ry="34" fill="#1d334a" stroke="#2d4c6e" stroke-width="2" />
         <text x="445" y="138" fill="#6b8eb3" font-size="11" text-anchor="middle">Ладожское озеро</text>
         <text x="165" y="172" fill="#6b8eb3" font-size="11" text-anchor="middle">р. Волхов</text>
         <text x="595" y="64" fill="#6b8eb3" font-size="11" text-anchor="middle">р. Нева</text>
 
-        <!-- Маршрутная линия -->
         <path id="route-bg" d="M 60 182 L 235 130 L 385 102 L 515 86 L 695 56" fill="none" stroke="#4d5a70" stroke-width="3" stroke-dasharray="6 6" />
         <path id="route-progress" d="M 60 182 L 235 130 L 385 102 L 515 86 L 695 56" fill="none" stroke="#d4a34b" stroke-width="4" stroke-dasharray="660" stroke-dashoffset="660" />
 
-        <!-- Узлы -->
         <g>
           <circle cx="60" cy="182" r="7" fill="#d4a34b" />
           <text x="60" y="205" fill="#ece6d8" font-size="12" text-anchor="middle">Новгород</text>
@@ -534,7 +563,6 @@
           <text x="688" y="38" fill="#ff9d8a" font-size="12" font-weight="bold" text-anchor="middle">Устье Ижоры (Шведы)</text>
         </g>
 
-        <!-- Маркер отряда -->
         <g id="army-marker" transform="translate(60, 182)">
           <circle r="13" fill="rgba(212, 163, 75, 0.25)" />
           <circle r="7" fill="#ffe2a8" stroke="#141820" stroke-width="2" />
@@ -547,6 +575,8 @@
       </div>
     </div>
 
+    <div id="camp-status-panel" style="display:none;"></div>
+
     <div style="margin-top: 12px;">
       <div class="stat-label">Темп движения отряда:</div>
       <div class="pace-row">
@@ -557,7 +587,6 @@
     </div>
   </section>
 
-  <!-- Активные карточки событий -->
   <section class="card">
     <div class="card-header">
       <span class="card-title">Вести и решения в пути</span>
@@ -566,7 +595,6 @@
     <div id="events-container"></div>
   </section>
 
-  <!-- Микро-включения: дозоры и лагерь -->
   <section class="card">
     <div class="card-header">
       <span class="card-title">Личное включение (5–10 минут)</span>
@@ -575,7 +603,6 @@
     <div class="actions-grid" id="micro-actions"></div>
   </section>
 
-  <!-- Летопись похода -->
   <section class="card">
     <div class="card-header">
       <span class="card-title">Летопись похода</span>
@@ -583,10 +610,8 @@
     </div>
     <div class="log-list" id="chronicle-log"></div>
   </section>
-
 </main>
 
-<!-- Панель тестирования времени -->
 <div class="debug-bar">
   <div class="debug-inner">
     <span class="debug-label">⏱ Тест ритма 1:1 (сдвиг часов):</span>
@@ -599,7 +624,6 @@
   </div>
 </div>
 
-<!-- Модальное окно для дозоров и сцен -->
 <div class="modal-backdrop" id="modal">
   <div class="modal-box">
     <h3 id="modal-title">Дозор</h3>
@@ -609,43 +633,32 @@
 </div>
 
 <script>
-  // --- PWA Manifest & Service Worker (встроенные для автономного запуска) ---
   (function registerPWA() {
+    const startUrl = new URL('./', location.href).href;
+    const icon192 = new URL('../icons/icon-192.png', location.href).href;
+    const icon512 = new URL('../icons/icon-512.png', location.href).href;
     const manifest = {
       name: "1240: Бросок на Неву — RTS 1:1",
       short_name: "Нева 1240",
-      start_url: ".",
+      start_url: startUrl,
+      scope: startUrl,
       display: "standalone",
       background_color: "#141820",
       theme_color: "#141820",
-      icons: [{
-        src: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'%3E%3Crect width='128' height='128' rx='24' fill='%23141820'/%3E%3Ccircle cx='64' cy='64' r='42' fill='none' stroke='%23d4a34b' stroke-width='8'/%3E%3Cpath d='M64 30 L74 58 L102 64 L74 70 L64 98 L54 70 L26 64 L54 58 Z' fill='%23d4a34b'/%3E%3C/svg%3E",
-        sizes: "128x128",
-        type: "image/svg+xml"
-      }]
+      icons: [
+        { src: icon192, sizes: "192x192", type: "image/png", purpose: "any maskable" },
+        { src: icon512, sizes: "512x512", type: "image/png", purpose: "any maskable" }
+      ]
     };
     const manifestBlob = new Blob([JSON.stringify(manifest)], { type: 'application/json' });
-    const manifestURL = URL.createObjectURL(manifestBlob);
     const link = document.createElement('link');
     link.rel = 'manifest';
-    link.href = manifestURL;
+    link.href = URL.createObjectURL(manifestBlob);
     document.head.appendChild(link);
-
-    if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
-      const swCode = `
-        self.addEventListener('install', e => self.skipWaiting());
-        self.addEventListener('fetch', e => {
-          e.respondWith(fetch(e.request).catch(() => caches.match(e.request)));
-        });
-      `;
-      const swBlob = new Blob([swCode], { type: 'application/javascript' });
-      navigator.serviceWorker.register(URL.createObjectURL(swBlob)).catch(() => {});
-    }
   })();
 
-  // --- Состояние кампании ---
-  const TOTAL_DISTANCE = 210; // вёрст от Новгорода до устья Ижоры
-  const STORAGE_KEY = 'nevsky_pilot_1to1_v1';
+  const TOTAL_DISTANCE = 210;
+  const STORAGE_KEY = 'nevsky_pilot_1to1_v2';
 
   const WAYPOINTS = [
     { dist: 0,   x: 60,  y: 182, name: "Великий Новгород (Сбор у Софии)" },
@@ -662,7 +675,9 @@
       lastTickAt: now,
       virtualOffsetMs: 0,
       distance: 0,
-      pace: 'normal', // stealth | normal | forced
+      pace: 'normal',
+      isHalted: false,
+      activeTask: null, // { type: 'shoeing' | 'camp_night' | 'camp_day', startedAt, finishesAt, applied: false }
       troops: 420,
       stealth: 85,
       morale: 80,
@@ -682,7 +697,10 @@
   function loadState() {
     try {
       const raw = localStorage.getItem(STORAGE_KEY);
-      if (raw) return JSON.parse(raw);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        return Object.assign(createInitialState(), parsed);
+      }
     } catch (e) {}
     return createInitialState();
   }
@@ -702,6 +720,16 @@
     return d.toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' });
   }
 
+  function formatDurationLeft(ms) {
+    const totalSec = Math.max(0, Math.ceil(ms / 1000));
+    const hrs = Math.floor(totalSec / 3600);
+    const mins = Math.floor((totalSec % 3600) / 60);
+    const secs = totalSec % 60;
+    if (hrs > 0) return `${hrs} ч ${mins} мин`;
+    if (mins > 0) return `${mins} мин ${secs} сек`;
+    return `${secs} сек`;
+  }
+
   function getDayPhase(ts) {
     const h = new Date(ts).getHours();
     if (h >= 6 && h < 18) return { id: 'day', name: 'День', icon: '☀️' };
@@ -709,19 +737,45 @@
     return { id: 'night', name: 'Ночь (Дозоры)', icon: '🌙' };
   }
 
-  // --- Симуляция движения 1:1 по реальному времени ---
+  function addLog(text, atTs) {
+    state.logs.unshift({ ts: atTs || getNow(), text });
+    if (state.logs.length > 40) state.logs.pop();
+  }
+
   function simulateProgress() {
     const now = getNow();
     const dtHours = Math.max(0, (now - state.lastTickAt) / 3600000);
     state.lastTickAt = now;
 
-    if (dtHours > 0 && state.distance < TOTAL_DISTANCE && state.resolvedEvents.includes('council_start')) {
-      const speedMap = { stealth: 2.1, normal: 2.9, forced: 3.9 }; // вёрст в реальный час (~72ч на 210 вёрст)
+    // Завершение активной задачи привала / перековки по реальному времени
+    if (state.activeTask && !state.activeTask.applied && now >= state.activeTask.finishesAt) {
+      const task = state.activeTask;
+      task.applied = true;
+      if (task.type === 'shoeing') {
+        state.fatigue = Math.max(0, state.fatigue - 10);
+        state.morale = Math.min(100, state.morale + 5);
+        addLog("Кузнецы завершили перековку коней на привале — усталость снизилась (−10%), боевой дух вырос (+5%). Колонна готова сняться с привала.", task.finishesAt);
+      } else if (task.type === 'camp_night') {
+        state.stealth = Math.min(100, state.stealth + 8);
+        state.morale = Math.min(100, state.morale + 5);
+        addLog("Ночной обход караулов завершён: посты проверены (+8% скрытности, +5% морали).", task.finishesAt);
+      } else if (task.type === 'camp_day') {
+        state.fatigue = Math.max(0, state.fatigue - 6);
+        state.morale = Math.min(100, state.morale + 6);
+        addLog("Дневной смотр обоза завершён: упряжь подтянута, бойцы отдохнули на привале.", task.finishesAt);
+      }
+      state.activeTask = null;
+    }
+
+    // Движение колонны идёт ТОЛЬКО если поход начат, отряд НЕ остановлен на привале и не в активной задаче
+    const isMoving = !state.isHalted && !state.activeTask && state.distance < TOTAL_DISTANCE && state.resolvedEvents.includes('council_start');
+
+    if (dtHours > 0 && isMoving) {
+      const speedMap = { stealth: 2.1, normal: 2.9, forced: 3.9 };
       const speed = speedMap[state.pace] || 2.9;
       const prevDist = state.distance;
       state.distance = Math.min(TOTAL_DISTANCE, state.distance + dtHours * speed);
 
-      // Изменение усталости и скрытности в пути
       if (state.pace === 'forced') {
         state.fatigue = Math.min(100, state.fatigue + dtHours * 1.4);
         state.stealth = Math.max(20, state.stealth - dtHours * 0.7);
@@ -732,7 +786,6 @@
         state.fatigue = Math.min(85, state.fatigue + dtHours * 0.35);
       }
 
-      // Путевые вехи в летописи
       if (prevDist < 65 && state.distance >= 65) {
         addLog("Дружина прошла Волховские пороги у Грузино. Обоз переправлен без потерь.");
       }
@@ -743,16 +796,62 @@
       if (prevDist < 165 && state.distance >= 165) {
         addLog("Вышли из Ладожского озера в исток Невы. До лагеря шведов у Ижоры остаётся последний переход.");
       }
+    } else if (dtHours > 0 && (state.isHalted || state.activeTask)) {
+      // На стоянке усталость понемногу снижается
+      state.fatigue = Math.max(0, state.fatigue - dtHours * 1.5);
     }
+
     saveState();
   }
 
-  function addLog(text) {
-    state.logs.unshift({ ts: getNow(), text });
-    if (state.logs.length > 40) state.logs.pop();
+  function startRestAndShoeing() {
+    const now = getNow();
+    // Останавливаем колонну на привал и запускаем перековку на 45 реальных минут (2700000 мс)
+    state.isHalted = true;
+    state.campCooldownUntil = now + 2 * 3600000;
+    const durationMs = 45 * 60 * 1000;
+    state.activeTask = {
+      type: 'shoeing',
+      startedAt: now,
+      finishesAt: now + durationMs,
+      applied: false
+    };
+    addLog("Колонна остановлена на привал: кузнецы приступили к перековке коней (около 45 мин). Марш возобновится после завершения и команды выдвигаться.");
+    saveState();
   }
 
-  // --- События кампании ---
+  function resumeMarch() {
+    if (state.activeTask && !state.activeTask.applied) {
+      openModal(
+        "Привал ещё не окончен",
+        `Кузнецы и дозорные ещё заняты делом. Осталось около ${formatDurationLeft(state.activeTask.finishesAt - getNow())}. Снять отряд с привала досрочно?`,
+        [
+          {
+            label: "Снять отряд с привала и идти дальше",
+            hint: "Текущая работа на стоянке прервётся без полного бонуса",
+            action: () => {
+              state.activeTask = null;
+              state.isHalted = false;
+              addLog("Дружина досрочно снялась с привала и продолжила марш.");
+              closeModal();
+            }
+          },
+          {
+            label: "Остаться на привале и дождаться завершения",
+            hint: "Колонна останется на месте",
+            action: closeModal
+          }
+        ]
+      );
+      return;
+    }
+    state.isHalted = false;
+    state.activeTask = null;
+    addLog("Колонна снялась с привала и продолжила марш по маршруту.");
+    saveState();
+    render();
+  }
+
   function getAvailableEvents() {
     const events = [];
 
@@ -767,6 +866,7 @@
             label: 'Выступить немедленно налегке (Исторический выбор)',
             hint: 'Старт марша прямо сейчас · +15% скрытности, 420 воинов',
             effect: () => {
+              state.isHalted = false;
               state.stealth = Math.min(100, state.stealth + 15);
               addLog("Князь Александр сказал дружине: «Не в силе Бог, а в правде!» Войско выступило из Новгорода налегке.");
             }
@@ -775,6 +875,7 @@
             label: 'Потратить полдня на добор ополчения',
             hint: '+90 воинов, но −15% скрытности и тяжелее обоз',
             effect: () => {
+              state.isHalted = false;
               state.troops += 90;
               state.stealth = Math.max(30, state.stealth - 15);
               state.fatigue += 10;
@@ -790,7 +891,7 @@
         id: 'volkhov_crossing',
         urgent: false,
         title: 'Развилка у Волховских порогов',
-        text: 'Разъезды докладывают: по береговому тракту идти быстрее, но там ходят торговые обозы и слух о дружине может уйти к финскому берегу. Лесными тропами тише, но тяжелее коням.',
+        text: 'Разъезды докладывают: по береговому тракту идти быстрее, но там ходят торговые обозы. Лесными тропами тише, но тяжелее коням.',
         choices: [
           {
             label: 'Идти лесной просекой вдоль берега',
@@ -830,12 +931,18 @@
             }
           },
           {
-            label: 'Дать отряду 2 часа привала перед боем',
-            hint: '−20% усталости · −10% внезапности',
+            label: 'Остановить отряд на привал перед выходом к устью Ижоры',
+            hint: 'Останавливает колонну на 30 мин для отдыха',
             effect: () => {
-              state.fatigue = Math.max(0, state.fatigue - 20);
-              state.stealth = Math.max(20, state.stealth - 10);
-              addLog("Дружина перевела дух в лесной лощине перед выходом к устью Ижоры.");
+              const now = getNow();
+              state.isHalted = true;
+              state.activeTask = {
+                type: 'camp_day',
+                startedAt: now,
+                finishesAt: now + 30 * 60 * 1000,
+                applied: false
+              };
+              addLog("Дружина остановилась на привал в лесной лощине перед выходом к устью Ижоры.");
             }
           }
         ]
@@ -885,27 +992,25 @@
     ]);
   }
 
-  // --- Микро-включения: дозоры и лагерь ---
   function renderMicroActions() {
     const now = getNow();
     const phase = getDayPhase(now);
     const container = document.getElementById('micro-actions');
 
     const scoutReady = now >= state.scoutCooldownUntil;
-    const campReady = now >= state.campCooldownUntil;
-
+    const campReady = now >= state.campCooldownUntil && !state.activeTask;
     const nightMode = phase.id === 'night';
 
     container.innerHTML = `
       <div class="action-tile">
         <div>
-          <h4>${nightMode ? '🔥 Ночной обход дозоров' : '⛺ Обход лагеря и обоза'}</h4>
+          <h4>${nightMode ? '🔥 Ночной обход дозоров' : '⛺ Привал и осмотр обоза'}</h4>
           <p>${nightMode
-            ? 'Ночь в реальном времени: проверь костры, смену часовых и настрой новгородцев перед сном.'
-            : 'Дневная проверка коней, упряжи и разговоры с десятниками на коротком привале.'}</p>
+            ? 'Ночь в реальном времени: проверь костры, смену часовых и настрой новгородцев.'
+            : 'Останавливает колонну на привал и отправляет кузнецов перековывать коней в реальном времени.'}</p>
         </div>
         <button ${campReady ? '' : 'disabled'} onclick="triggerCampCheck()">
-          ${campReady ? (nightMode ? 'Обойти ночные посты' : 'Проверить лагерь') : 'Доступно позже'}
+          ${state.activeTask ? 'Работа на привале идёт...' : (campReady ? (nightMode ? 'Обойти ночные посты' : 'Встать на привал и перековать') : 'Доступно позже')}
         </button>
       </div>
 
@@ -924,54 +1029,23 @@
   function triggerCampCheck() {
     const now = getNow();
     const isNight = getDayPhase(now).id === 'night';
-    state.campCooldownUntil = now + 4 * 3600000;
 
     if (isNight) {
-      openModal(
-        "🌙 Ночной обход лагеря",
-        "В лагере тихо потрескивают костры. На дальнем посту у реки молодой ополченец клюёт носом у копья, а у обоза новгородцы вполголоса спорят, хватит ли овса коням.",
-        [
-          {
-            label: "Тихо разбудить часового и лично проверить периметр",
-            hint: "+8% скрытности · +5% боевого духа",
-            action: () => {
-              state.stealth = Math.min(100, state.stealth + 8);
-              state.morale = Math.min(100, state.morale + 5);
-              addLog("Ночью князь лично обошёл дозоры и поправил караулы без лишнего шума.");
-              closeModal();
-            }
-          },
-          {
-            label: "Выдать обозникам двойную меру из княжеского запаса",
-            hint: "+12% боевого духа · −6% усталости",
-            action: () => {
-              state.morale = Math.min(100, state.morale + 12);
-              state.fatigue = Math.max(0, state.fatigue - 6);
-              addLog("Ночью у костров князь поддержал людей припасами — в лагере укрепился порядок.");
-              closeModal();
-            }
-          }
-        ]
-      );
+      state.isHalted = true;
+      state.campCooldownUntil = now + 4 * 3600000;
+      state.activeTask = {
+        type: 'camp_night',
+        startedAt: now,
+        finishesAt: now + 30 * 60 * 1000,
+        applied: false
+      };
+      addLog("Отряд остановился на ночной привал; князь пошёл проверять костры и караулы (около 30 мин).");
+      saveState();
+      render();
     } else {
-      openModal(
-        "☀️ Дневной смотр обоза и коней",
-        "Дружинники перетягивают подпруги и осматривают копыта после каменистого участка дороги.",
-        [
-          {
-            label: "Дать коннице перековать хромающих коней",
-            hint: "−10% усталости · +5% морали",
-            action: () => {
-              state.fatigue = Math.max(0, state.fatigue - 10);
-              state.morale = Math.min(100, state.morale + 5);
-              addLog("На дневном привале кузнецы быстро поправили подковы — ход колонны стал ровнее.");
-              closeModal();
-            }
-          }
-        ]
-      );
+      startRestAndShoeing();
+      render();
     }
-    saveState();
   }
 
   function triggerScoutPatrol() {
@@ -1004,9 +1078,12 @@
     saveState();
   }
 
-  // --- UI Helpers ---
   function setPace(pace) {
     state.pace = pace;
+    if (state.isHalted && !state.activeTask) {
+      state.isHalted = false;
+      addLog("Дружина снялась с привала и продолжила движение.");
+    }
     const labels = { stealth: 'скрытный шаг', normal: 'походный строй', forced: 'форсированный марш' };
     addLog(`Изменён темп движения: ${labels[pace]}.`);
     saveState();
@@ -1020,7 +1097,6 @@
   }
 
   function cycleTimeOfDay() {
-    // Сдвигаем на 6 часов для проверки дневной/сумеречной/ночной темы
     advanceHours(6);
   }
 
@@ -1075,17 +1151,48 @@
     const now = getNow();
     const phase = getDayPhase(now);
 
-    // Тема времени суток
     document.body.className = `phase-${phase.id}`;
     document.getElementById('phase-icon').textContent = phase.icon;
     document.getElementById('game-clock').textContent = formatTime(now);
     document.getElementById('phase-name').textContent = phase.name;
 
-    // День кампании
-    const elapsedDays = Math.min(4, Math.floor((now - state.startedAt) / 86400000) + 1);
-    document.getElementById('campaign-day-badge').textContent = `День похода ${elapsedDays} из 4`;
+    const postureBadge = document.getElementById('posture-badge');
+    const campPanel = document.getElementById('camp-status-panel');
 
-    // Статы
+    if (state.activeTask) {
+      const remMs = Math.max(0, state.activeTask.finishesAt - now);
+      postureBadge.className = 'badge camp';
+      postureBadge.textContent = `Привал · ${formatDurationLeft(remMs)}`;
+      campPanel.style.display = 'block';
+      campPanel.innerHTML = `
+        <div class="camp-banner">
+          <div>
+            <strong>⛺ Колонна остановлена на привале — идёт перековка / проверка</strong>
+            <span>Марш на паузе. Осталось времени (1:1): ${formatDurationLeft(remMs)}</span>
+          </div>
+          <button class="camp-btn" onclick="resumeMarch()">Снять с привала</button>
+        </div>
+      `;
+    } else if (state.isHalted) {
+      postureBadge.className = 'badge camp';
+      postureBadge.textContent = 'На привале (стоянка)';
+      campPanel.style.display = 'block';
+      campPanel.innerHTML = `
+        <div class="camp-banner">
+          <div>
+            <strong>⛺ Отряд стоит на привале</strong>
+            <span>Перековка завершена, колонна ждёт приказа на выступление.</span>
+          </div>
+          <button class="camp-btn" onclick="resumeMarch()">🐎 Выступать дальше</button>
+        </div>
+      `;
+    } else {
+      postureBadge.className = 'badge';
+      postureBadge.textContent = state.resolvedEvents.includes('council_start') ? 'На марше' : 'Ожидание приказа';
+      campPanel.style.display = 'none';
+      campPanel.innerHTML = '';
+    }
+
     document.getElementById('stat-troops').textContent = `${state.troops} воинов`;
     document.getElementById('bar-troops').style.width = `${Math.min(100, (state.troops / 550) * 100)}%`;
 
@@ -1098,7 +1205,6 @@
     document.getElementById('stat-fatigue').textContent = `${Math.round(state.fatigue)}%`;
     document.getElementById('bar-fatigue').style.width = `${state.fatigue}%`;
 
-    // Карта
     const coords = getMarkerCoords(state.distance);
     document.getElementById('army-marker').setAttribute('transform', `translate(${coords.x}, ${coords.y})`);
     const ratio = state.distance / TOTAL_DISTANCE;
@@ -1109,21 +1215,25 @@
     const speedMap = { stealth: 2.1, normal: 2.9, forced: 3.9 };
     const remDist = Math.max(0, TOTAL_DISTANCE - state.distance);
     const remHours = Math.ceil(remDist / (speedMap[state.pace] || 2.9));
-    document.getElementById('eta-badge').textContent = remDist === 0 ? "Вышли к цели!" : `До Ижоры: ~${remHours} ч`;
+    document.getElementById('eta-badge').textContent = remDist === 0
+      ? "Вышли к цели!"
+      : ((state.isHalted || state.activeTask) ? "Колонна на привале" : `До Ижоры: ~${remHours} ч`);
 
-    // Кнопки темпа
     ['stealth', 'normal', 'forced'].forEach(p => {
       document.getElementById(`pace-${p}`).classList.toggle('active', state.pace === p);
     });
 
-    // Карточки событий
     const events = getAvailableEvents();
     const evContainer = document.getElementById('events-container');
     const evBadge = document.getElementById('events-count');
     if (events.length === 0) {
       evBadge.className = 'badge';
-      evBadge.textContent = 'Марш идёт по плану';
-      evContainer.innerHTML = `<p style="font-size:0.85rem; color:var(--text-muted);">Новых срочных донесений нет. Отряд движется в реальном времени 1:1 — можно провести обход лагеря или выслать разъезд.</p>`;
+      evBadge.textContent = (state.isHalted || state.activeTask) ? 'Отряд на привале' : 'Марш идёт по плану';
+      evContainer.innerHTML = `<p style="font-size:0.85rem; color:var(--text-muted);">Новых срочных донесений нет. ${
+        (state.isHalted || state.activeTask)
+          ? 'Колонна стоит на привале — можно дождаться окончания работы или выступить дальше.'
+          : 'Отряд движется в реальном времени 1:1 — можно встать на привал для перековки или выслать разъезд.'
+      }</p>`;
     } else {
       evBadge.className = 'badge alert';
       evBadge.textContent = `${events.length} требует решения`;
@@ -1156,7 +1266,6 @@
 
     renderMicroActions();
 
-    // Летопись
     document.getElementById('chronicle-log').innerHTML = state.logs.map(item => `
       <div class="log-item">
         <span class="log-time">[${formatTime(item.ts)}]</span>${item.text}
@@ -1165,7 +1274,7 @@
   }
 
   render();
-  setInterval(render, 15000);
+  setInterval(render, 1000);
 </script>
 </body>
 </html>
