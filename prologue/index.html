@@ -6,6 +6,9 @@
   <meta name="theme-color" content="#141820" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <link rel="icon" href="../favicon.ico" sizes="any" />
+  <link rel="icon" type="image/png" sizes="32x32" href="../icons/favicon-32x32.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="../icons/apple-touch-icon.png" />
   <title>1239–1240: Новгородский пролог и Бросок на Неву — RTS 1:1</title>
   <style>
     :root {
@@ -603,15 +606,14 @@
     const manifest = {
       name: "1239–1240: Новгородский пролог — RTS 1:1",
       short_name: "Невский 1:1",
-      start_url: ".",
+      start_url: new URL("./", location.href).href,
       display: "standalone",
       background_color: "#141820",
       theme_color: "#141820",
-      icons: [{
-        src: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'%3E%3Crect width='128' height='128' rx='24' fill='%23141820'/%3E%3Ccircle cx='64' cy='64' r='42' fill='none' stroke='%23d4a34b' stroke-width='8'/%3E%3Cpath d='M64 30 L74 58 L102 64 L74 70 L64 98 L54 70 L26 64 L54 58 Z' fill='%23d4a34b'/%3E%3C/svg%3E",
-        sizes: "128x128",
-        type: "image/svg+xml"
-      }]
+      icons: [
+        { src: new URL('../icons/icon-192.png', location.href).href, sizes: "192x192", type: "image/png", purpose: "any maskable" },
+        { src: new URL('../icons/icon-512.png', location.href).href, sizes: "512x512", type: "image/png", purpose: "any maskable" }
+      ]
     };
     const manifestBlob = new Blob([JSON.stringify(manifest)], { type: 'application/json' });
     const link = document.createElement('link');
