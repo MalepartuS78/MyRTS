@@ -3,6 +3,13 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#141820" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <link rel="icon" href="./favicon.ico" sizes="any" />
+  <link rel="icon" type="image/png" sizes="32x32" href="./icons/favicon-32x32.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png" />
+  <link rel="manifest" href="./manifest.json" />
   <title>Александр Невский (1239–1242) — Прототипы RTS 1:1</title>
   <style>
     body {
@@ -24,8 +31,21 @@
       padding: 24px;
       box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
     }
+    .header-row {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 12px;
+    }
+    .app-logo {
+      width: 56px;
+      height: 56px;
+      border-radius: 12px;
+      border: 1px solid #d4a34b;
+      flex-shrink: 0;
+    }
     h1 {
-      margin: 0 0 8px;
+      margin: 0;
       font-size: 1.25rem;
       color: #d4a34b;
     }
@@ -66,7 +86,10 @@
 </head>
 <body>
   <div class="box">
-    <h1>1239–1240: Прототипы кампании</h1>
+    <div class="header-row">
+      <img src="./icons/icon-192.png" alt="Герб кампании" class="app-logo" />
+      <h1>1239–1240: Прототипы кампании</h1>
+    </div>
     <p>Выберите версию запуска для проверки ритма реального времени 1:1:</p>
     <div class="links">
       <a href="./prologue/">
