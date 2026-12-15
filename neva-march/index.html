@@ -2,1279 +2,1149 @@
 <html lang="ru">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>1240: Сразу на Неву — Маршрут, выбор пути и карта</title>
   <meta name="theme-color" content="#141820" />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <link rel="icon" href="../favicon.ico" sizes="any" />
-  <link rel="icon" type="image/png" sizes="32x32" href="../icons/favicon-32x32.png" />
-  <link rel="apple-touch-icon" sizes="180x180" href="../icons/apple-touch-icon.png" />
-  <title>1240: Бросок на Неву — Пилот 1:1</title>
   <style>
+    /* Основные цветовые переменные и оформление интерфейса марша */
     :root {
-      --bg-primary: #141820;
-      --bg-card: #1d232e;
-      --bg-card-alt: #252d3b;
-      --border: #343f52;
-      --text-main: #ece6d8;
-      --text-muted: #9da6b5;
-      --accent-gold: #d4a34b;
-      --accent-red: #c84b31;
-      --accent-green: #4e9a67;
-      --accent-blue: #4a89dc;
-      --sky-glow: rgba(212, 163, 75, 0.08);
-    }
-
-    body.phase-day {
-      --bg-primary: #1c222b;
-      --bg-card: #242c38;
-      --bg-card-alt: #2d3746;
-      --sky-glow: rgba(235, 198, 115, 0.14);
+      --bg-app: #12161f;
+      --bg-card: #181e2a;
+      --bg-elevated: #202838;
+      --text-main: #edf2f7;
+      --text-muted: #9aa7bc;
+      --accent-gold: #d8a657;
+      --accent-gold-bg: rgba(216, 166, 87, 0.14);
+      --accent-cyan: #58b4e6;
+      --accent-green: #58c78a;
+      --accent-amber: #f0ad4e;
+      --accent-red: #e06c75;
+      --border: rgba(255, 255, 255, 0.1);
+      --radius-lg: 16px;
+      --radius-md: 12px;
+      --radius-sm: 8px;
     }
 
     body.phase-dusk {
-      --bg-primary: #191824;
-      --bg-card: #232132;
-      --bg-card-alt: #2d2a40;
-      --sky-glow: rgba(200, 92, 65, 0.16);
+      --bg-app: #171622;
+      --bg-card: #201e2f;
+      --bg-elevated: #29263c;
     }
 
     body.phase-night {
-      --bg-primary: #0d1017;
-      --bg-card: #141923;
-      --bg-card-alt: #1b2230;
-      --sky-glow: rgba(74, 137, 220, 0.12);
+      --bg-app: #0c1018;
+      --bg-card: #131924;
+      --bg-elevated: #1a2230;
     }
 
     * {
       box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Georgia, serif;
     }
 
     body {
-      background: radial-gradient(circle at top, var(--sky-glow), transparent 60%), var(--bg-primary);
-      color: var(--text-main);
+      margin: 0;
       min-height: 100vh;
-      padding-bottom: 84px;
-      transition: background 0.5s ease;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+      background: var(--bg-app);
+      color: var(--text-main);
+      line-height: 1.5;
+      transition: background 0.3s ease, color 0.3s ease;
     }
 
-    header {
+    .topbar {
       position: sticky;
       top: 0;
       z-index: 20;
-      background: rgba(16, 20, 28, 0.92);
+      background: rgba(18, 22, 31, 0.9);
       backdrop-filter: blur(10px);
       border-bottom: 1px solid var(--border);
-      padding: 12px 16px;
+      padding: 12px 18px;
     }
 
-    .top-bar {
-      max-width: 920px;
+    .topbar-inner {
+      max-width: 1180px;
       margin: 0 auto;
       display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
       flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
     }
 
     .brand-group {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 12px;
+      flex-wrap: wrap;
     }
 
-    .brand-icon {
-      width: 36px;
-      height: 36px;
-      border-radius: 8px;
-      border: 1px solid var(--accent-gold);
-    }
-
-    .title-block h1 {
-      font-size: 1.05rem;
-      letter-spacing: 0.03em;
+    .back-link {
       color: var(--accent-gold);
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 14px;
+      padding: 6px 10px;
+      border-radius: var(--radius-sm);
+      border: 1px solid rgba(216, 166, 87, 0.35);
+      background: var(--accent-gold-bg);
     }
 
-    .title-block .sub {
-      font-size: 0.78rem;
-      color: var(--text-muted);
-      margin-top: 2px;
+    h1 {
+      margin: 0;
+      font-size: clamp(17px, 2.5vw, 22px);
+      line-height: 1.25;
     }
 
     .clock-pill {
-      display: flex;
+      display: inline-flex;
       align-items: center;
       gap: 8px;
-      background: var(--bg-card);
+      background: var(--bg-elevated);
       border: 1px solid var(--border);
-      border-radius: 999px;
       padding: 6px 12px;
-      font-size: 0.82rem;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
     }
 
-    .container {
-      max-width: 920px;
-      margin: 0 auto;
-      padding: 16px;
+    .layout {
+      max-width: 1180px;
+      margin: 18px auto 40px;
+      padding: 0 18px;
       display: grid;
-      gap: 16px;
+      grid-template-columns: 1.35fr 1fr;
+      gap: 18px;
+    }
+
+    @media (max-width: 920px) {
+      .layout {
+        grid-template-columns: 1fr;
+      }
     }
 
     .card {
       background: var(--bg-card);
       border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 16px;
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+      border-radius: var(--radius-lg);
+      padding: 18px;
+      margin-bottom: 16px;
     }
 
     .card-header {
       display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 12px;
-      gap: 8px;
       flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
     }
 
     .card-title {
-      font-size: 0.95rem;
+      margin: 0;
+      font-size: 16px;
       font-weight: 700;
-      color: var(--accent-gold);
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
     }
 
     .badge {
-      font-size: 0.74rem;
-      padding: 3px 9px;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 4px 10px;
       border-radius: 999px;
-      background: var(--bg-card-alt);
+      background: var(--bg-elevated);
       border: 1px solid var(--border);
+      color: var(--text-main);
+    }
+
+    .badge-gold {
+      background: var(--accent-gold-bg);
+      border-color: rgba(216, 166, 87, 0.4);
+      color: var(--accent-gold);
+    }
+
+    .badge-green {
+      background: rgba(88, 199, 138, 0.14);
+      border-color: rgba(88, 199, 138, 0.35);
+      color: var(--accent-green);
+    }
+
+    .badge-amber {
+      background: rgba(240, 173, 78, 0.15);
+      border-color: rgba(240, 173, 78, 0.4);
+      color: var(--accent-amber);
+    }
+
+    .map-frame {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 1000 / 1120;
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background: #10151f;
+    }
+
+    .map-frame img.map-base {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      opacity: 0.9;
+    }
+
+    .map-frame svg.map-overlay {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .map-caption {
+      margin-top: 10px;
+      font-size: 13px;
       color: var(--text-muted);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 8px;
     }
 
-    .badge.alert {
-      border-color: var(--accent-red);
-      color: #ff9d8a;
-      background: rgba(200, 75, 49, 0.16);
+    .route-list {
+      display: grid;
+      gap: 10px;
     }
 
-    .badge.camp {
-      border-color: var(--accent-green);
-      color: #a6e3ba;
-      background: rgba(78, 154, 103, 0.16);
+    .route-btn {
+      width: 100%;
+      text-align: left;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      color: var(--text-main);
+      cursor: pointer;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .route-btn:hover:not(:disabled) {
+      border-color: rgba(216, 166, 87, 0.5);
+    }
+
+    .route-btn.active {
+      border-color: var(--accent-gold);
+      background: var(--accent-gold-bg);
+    }
+
+    .route-btn:disabled {
+      opacity: 0.65;
+      cursor: not-allowed;
+    }
+
+    .route-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-weight: 700;
+      font-size: 14.5px;
+      margin-bottom: 4px;
+    }
+
+    .route-meta {
+      font-size: 12.5px;
+      color: var(--text-muted);
     }
 
     .stats-grid {
       display: grid;
-      grid-template-columns: repeat(4, 1fr);
+      grid-template-columns: repeat(2, 1fr);
       gap: 10px;
-    }
-
-    @media (max-width: 600px) {
-      .stats-grid {
-        grid-template-columns: repeat(2, 1fr);
-      }
+      margin-bottom: 14px;
     }
 
     .stat-box {
-      background: var(--bg-card-alt);
+      background: var(--bg-elevated);
       border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 10px;
+      border-radius: var(--radius-md);
+      padding: 10px 12px;
     }
 
     .stat-label {
-      font-size: 0.74rem;
+      font-size: 12px;
       color: var(--text-muted);
     }
 
     .stat-val {
-      font-size: 1.05rem;
+      font-size: 18px;
       font-weight: 700;
-      margin-top: 4px;
+      margin-top: 2px;
     }
 
-    .bar-bg {
-      height: 5px;
-      background: rgba(255,255,255,0.08);
-      border-radius: 4px;
-      margin-top: 6px;
+    .progress-wrap {
+      margin-bottom: 14px;
+    }
+
+    .progress-bar {
+      height: 10px;
+      border-radius: 999px;
+      background: var(--bg-elevated);
       overflow: hidden;
-    }
-
-    .bar-fill {
-      height: 100%;
-      background: var(--accent-gold);
-      transition: width 0.4s ease;
-    }
-
-    .map-wrap {
-      background: #11161f;
       border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 10px;
-      position: relative;
-      overflow: hidden;
+      margin-top: 6px;
     }
 
-    svg#campaign-map {
-      width: 100%;
-      height: auto;
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--accent-gold), var(--accent-green));
+      transition: width 0.25s ease;
+    }
+
+    .controls-group {
+      margin-bottom: 14px;
+    }
+
+    .group-label {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      margin-bottom: 8px;
       display: block;
     }
 
-    .map-footer {
-      display: flex;
-      justify-content: space-between;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-top: 10px;
-      font-size: 0.83rem;
-      color: var(--text-muted);
-    }
-
-    .pace-row {
+    .btn-row {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
       gap: 8px;
-      margin-top: 10px;
     }
 
-    button {
-      cursor: pointer;
+    @media (max-width: 520px) {
+      .btn-row {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    button.action-btn {
+      background: var(--bg-elevated);
       border: 1px solid var(--border);
-      background: var(--bg-card-alt);
+      border-radius: var(--radius-sm);
       color: var(--text-main);
-      border-radius: 10px;
+      padding: 9px 10px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+
+    button.action-btn:hover {
+      border-color: rgba(216, 166, 87, 0.5);
+    }
+
+    button.action-btn.active {
+      background: var(--accent-gold-bg);
+      border-color: var(--accent-gold);
+      color: var(--accent-gold);
+    }
+
+    .night-notice {
+      background: rgba(88, 180, 230, 0.1);
+      border: 1px solid rgba(88, 180, 230, 0.3);
+      border-radius: var(--radius-md);
       padding: 10px 12px;
-      font-size: 0.85rem;
-      transition: all 0.2s ease;
+      font-size: 13px;
+      color: var(--text-main);
+      margin-bottom: 14px;
     }
 
-    button:hover:not(:disabled) {
-      border-color: var(--accent-gold);
-      transform: translateY(-1px);
-    }
-
-    button:disabled {
-      opacity: 0.45;
-      cursor: not-allowed;
-    }
-
-    button.active {
-      border-color: var(--accent-gold);
-      background: rgba(212, 163, 75, 0.18);
-      color: #ffe2a8;
-      font-weight: 600;
-    }
-
-    button.camp-btn {
-      border-color: var(--accent-green);
-      background: rgba(78, 154, 103, 0.16);
-      color: #c8f5d6;
-      font-weight: 600;
-    }
-
-    .camp-banner {
-      margin-top: 12px;
-      padding: 12px;
-      border-radius: 10px;
-      background: rgba(78, 154, 103, 0.12);
-      border: 1px solid rgba(78, 154, 103, 0.45);
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 10px;
-    }
-
-    .camp-banner strong {
-      display: block;
-      font-size: 0.9rem;
-      color: #c8f5d6;
-    }
-
-    .camp-banner span {
-      font-size: 0.8rem;
-      color: #b7c4bd;
-    }
-
-    .event-card {
-      background: var(--bg-card-alt);
-      border-left: 4px solid var(--accent-gold);
-      border-radius: 10px;
-      padding: 14px;
-      margin-bottom: 12px;
-    }
-
-    .event-card.urgent {
-      border-left-color: var(--accent-red);
-    }
-
-    .event-card h3 {
-      font-size: 0.96rem;
-      margin-bottom: 6px;
-    }
-
-    .event-card p {
-      font-size: 0.86rem;
-      line-height: 1.45;
-      color: #d6d0c4;
-      margin-bottom: 12px;
-    }
-
-    .choices {
+    .task-list {
       display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
       gap: 8px;
+      margin-bottom: 12px;
     }
 
-    .choice-btn {
-      text-align: left;
-      padding: 10px 12px;
-      background: rgba(20, 24, 32, 0.65);
-    }
-
-    .choice-btn small {
-      display: block;
-      color: var(--text-muted);
-      font-size: 0.76rem;
-      margin-top: 3px;
-    }
-
-    .actions-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-      gap: 10px;
-    }
-
-    .action-tile {
-      background: var(--bg-card-alt);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 12px;
+    .log-box {
+      max-height: 240px;
+      overflow-y: auto;
       display: flex;
       flex-direction: column;
-      justify-content: space-between;
-      gap: 10px;
-    }
-
-    .action-tile h4 {
-      font-size: 0.9rem;
-      color: var(--text-main);
-    }
-
-    .action-tile p {
-      font-size: 0.8rem;
-      color: var(--text-muted);
-      line-height: 1.38;
-      margin-top: 4px;
-    }
-
-    .log-list {
-      display: grid;
       gap: 8px;
-      max-height: 260px;
-      overflow-y: auto;
-      padding-right: 4px;
+      font-size: 13px;
     }
 
-    .log-item {
-      font-size: 0.82rem;
-      line-height: 1.4;
+    .log-entry {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
       padding: 8px 10px;
-      border-radius: 8px;
-      background: rgba(0, 0, 0, 0.22);
-      border: 1px solid rgba(255, 255, 255, 0.05);
     }
 
     .log-time {
       color: var(--accent-gold);
-      font-weight: 600;
+      font-weight: 700;
       margin-right: 6px;
     }
 
     .debug-bar {
-      position: fixed;
-      bottom: 0;
-      left: 0;
-      right: 0;
-      z-index: 30;
-      background: rgba(13, 16, 23, 0.96);
-      border-top: 1px solid var(--border);
-      padding: 8px 12px;
-    }
-
-    .debug-inner {
-      max-width: 920px;
-      margin: 0 auto;
       display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
       flex-wrap: wrap;
-    }
-
-    .debug-label {
-      font-size: 0.75rem;
+      align-items: center;
+      gap: 8px;
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+      font-size: 12.5px;
       color: var(--text-muted);
     }
 
-    .debug-btns {
-      display: flex;
-      gap: 6px;
-      flex-wrap: wrap;
-    }
-
-    .debug-btns button {
-      padding: 5px 9px;
-      font-size: 0.75rem;
-      border-radius: 7px;
-    }
-
-    .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(8, 10, 15, 0.82);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
-      z-index: 50;
-    }
-
-    .modal-backdrop.open {
-      display: flex;
-    }
-
-    .modal-box {
-      background: var(--bg-card);
-      border: 1px solid var(--accent-gold);
-      border-radius: 14px;
-      max-width: 520px;
-      width: 100%;
-      padding: 18px;
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
-    }
-
-    .modal-box h3 {
-      color: var(--accent-gold);
-      margin-bottom: 8px;
-    }
-
-    .modal-box p {
-      font-size: 0.88rem;
-      line-height: 1.5;
-      color: #e4ded2;
-      margin-bottom: 14px;
+    .battle-banner {
+      background: linear-gradient(135deg, rgba(216, 166, 87, 0.2), rgba(224, 108, 117, 0.18));
+      border: 1px solid rgba(216, 166, 87, 0.45);
+      border-radius: var(--radius-md);
+      padding: 14px;
+      margin-top: 12px;
     }
   </style>
 </head>
-<body class="phase-day">
-
-<header>
-  <div class="top-bar">
-    <div class="brand-group">
-      <img src="../icons/icon-192.png" alt="Герб дружины" class="brand-icon" />
-      <div class="title-block">
-        <h1>1240: БРОСОК НА НЕВУ</h1>
-        <div class="sub">Акт I · Глава 1 · Реальное время 1:1</div>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand-group">
+        <a class="back-link" href="../index.html">← На портал</a>
+        <h1>1240: Сразу на Неву</h1>
+      </div>
+      <div class="clock-pill" id="clock-pill">
+        <span id="time-phase-icon">☀️</span>
+        <span id="clock-text">--:-- • День</span>
       </div>
     </div>
-    <div class="clock-pill">
-      <span id="phase-icon">☀️</span>
-      <span id="game-clock">--:--</span>
-      <span id="phase-name" class="badge">День</span>
-    </div>
-  </div>
-</header>
+  </header>
 
-<main class="container">
-  <section class="card">
-    <div class="card-header">
-      <span class="card-title">Дружина князя Александра</span>
-      <span id="posture-badge" class="badge">На марше</span>
-    </div>
-    <div class="stats-grid">
-      <div class="stat-box">
-        <div class="stat-label">Бойцы</div>
-        <div class="stat-val" id="stat-troops">420 воинов</div>
-        <div class="bar-bg"><div class="bar-fill" id="bar-troops" style="width: 84%"></div></div>
-      </div>
-      <div class="stat-box">
-        <div class="stat-label">Скрытность</div>
-        <div class="stat-val" id="stat-stealth">85%</div>
-        <div class="bar-bg"><div class="bar-fill" id="bar-stealth" style="width: 85%; background: var(--accent-blue);"></div></div>
-      </div>
-      <div class="stat-box">
-        <div class="stat-label">Боевой дух</div>
-        <div class="stat-val" id="stat-morale">80%</div>
-        <div class="bar-bg"><div class="bar-fill" id="bar-morale" style="width: 80%; background: var(--accent-green);"></div></div>
-      </div>
-      <div class="stat-box">
-        <div class="stat-label">Усталость</div>
-        <div class="stat-val" id="stat-fatigue">15%</div>
-        <div class="bar-bg"><div class="bar-fill" id="bar-fatigue" style="width: 15%; background: var(--accent-red);"></div></div>
-      </div>
-    </div>
-  </section>
-
-  <section class="card">
-    <div class="card-header">
-      <span class="card-title">Маршрут похода (Новгород → Ижора)</span>
-      <span id="eta-badge" class="badge">До цели: ~78 ч</span>
-    </div>
-
-    <div class="map-wrap">
-      <svg id="campaign-map" viewBox="0 0 760 220">
-        <path d="M 55 185 Q 150 155, 235 130 T 430 95 Q 540 95, 705 55" fill="none" stroke="#243b55" stroke-width="18" stroke-linecap="round" />
-        <ellipse cx="445" cy="92" rx="68" ry="34" fill="#1d334a" stroke="#2d4c6e" stroke-width="2" />
-        <text x="445" y="138" fill="#6b8eb3" font-size="11" text-anchor="middle">Ладожское озеро</text>
-        <text x="165" y="172" fill="#6b8eb3" font-size="11" text-anchor="middle">р. Волхов</text>
-        <text x="595" y="64" fill="#6b8eb3" font-size="11" text-anchor="middle">р. Нева</text>
-
-        <path id="route-bg" d="M 60 182 L 235 130 L 385 102 L 515 86 L 695 56" fill="none" stroke="#4d5a70" stroke-width="3" stroke-dasharray="6 6" />
-        <path id="route-progress" d="M 60 182 L 235 130 L 385 102 L 515 86 L 695 56" fill="none" stroke="#d4a34b" stroke-width="4" stroke-dasharray="660" stroke-dashoffset="660" />
-
-        <g>
-          <circle cx="60" cy="182" r="7" fill="#d4a34b" />
-          <text x="60" y="205" fill="#ece6d8" font-size="12" text-anchor="middle">Новгород</text>
-        </g>
-        <g>
-          <circle cx="235" cy="130" r="6" fill="#8e9aaf" />
-          <text x="235" y="114" fill="#cfd6e3" font-size="11" text-anchor="middle">Грузино / Пороги</text>
-        </g>
-        <g>
-          <circle cx="385" cy="102" r="7" fill="#8e9aaf" />
-          <text x="385" y="84" fill="#ece6d8" font-size="12" text-anchor="middle">Старая Ладога</text>
-        </g>
-        <g>
-          <circle cx="515" cy="86" r="6" fill="#8e9aaf" />
-          <text x="515" y="112" fill="#cfd6e3" font-size="11" text-anchor="middle">Орешек (Исток Невы)</text>
-        </g>
-        <g>
-          <circle cx="695" cy="56" r="8" fill="#c84b31" />
-          <text x="688" y="38" fill="#ff9d8a" font-size="12" font-weight="bold" text-anchor="middle">Устье Ижоры (Шведы)</text>
-        </g>
-
-        <g id="army-marker" transform="translate(60, 182)">
-          <circle r="13" fill="rgba(212, 163, 75, 0.25)" />
-          <circle r="7" fill="#ffe2a8" stroke="#141820" stroke-width="2" />
-        </g>
-      </svg>
-
-      <div class="map-footer">
-        <span id="location-label">Позиция: Великий Новгород (Сбор у Софии)</span>
-        <span id="distance-label">Пройдено: 0 / 210 вёрст</span>
-      </div>
-    </div>
-
-    <div id="camp-status-panel" style="display:none;"></div>
-
-    <div style="margin-top: 12px;">
-      <div class="stat-label">Темп движения отряда:</div>
-      <div class="pace-row">
-        <button id="pace-stealth" onclick="setPace('stealth')">🌲 Скрытный шаг<br><small style="color:var(--text-muted)">Медленнее · +Скрытность</small></button>
-        <button id="pace-normal" class="active" onclick="setPace('normal')">🐎 Походный строй<br><small style="color:var(--text-muted)">Базовая скорость</small></button>
-        <button id="pace-forced" onclick="setPace('forced')">⚡ Форсированный марш<br><small style="color:var(--text-muted)">Быстрее · +Усталость</small></button>
-      </div>
-    </div>
-  </section>
-
-  <section class="card">
-    <div class="card-header">
-      <span class="card-title">Вести и решения в пути</span>
-      <span id="events-count" class="badge alert">1 требует решения</span>
-    </div>
-    <div id="events-container"></div>
-  </section>
-
-  <section class="card">
-    <div class="card-header">
-      <span class="card-title">Личное включение (5–10 минут)</span>
-      <span id="patrol-hint" class="badge">Доступно сейчас</span>
-    </div>
-    <div class="actions-grid" id="micro-actions"></div>
-  </section>
-
-  <section class="card">
-    <div class="card-header">
-      <span class="card-title">Летопись похода</span>
-      <button onclick="resetCampaign()" style="padding: 4px 10px; font-size: 0.75rem;">Начать заново</button>
-    </div>
-    <div class="log-list" id="chronicle-log"></div>
-  </section>
-</main>
-
-<div class="debug-bar">
-  <div class="debug-inner">
-    <span class="debug-label">⏱ Тест ритма 1:1 (сдвиг часов):</span>
-    <div class="debug-btns">
-      <button onclick="advanceHours(1)">+1 час</button>
-      <button onclick="advanceHours(6)">+6 часов</button>
-      <button onclick="advanceHours(24)">+1 день</button>
-      <button onclick="cycleTimeOfDay()">Сменить время суток</button>
-    </div>
-  </div>
-</div>
-
-<div class="modal-backdrop" id="modal">
-  <div class="modal-box">
-    <h3 id="modal-title">Дозор</h3>
-    <p id="modal-body"></p>
-    <div class="choices" id="modal-choices"></div>
-  </div>
-</div>
-
-<script>
-  (function registerPWA() {
-    const startUrl = new URL('./', location.href).href;
-    const icon192 = new URL('../icons/icon-192.png', location.href).href;
-    const icon512 = new URL('../icons/icon-512.png', location.href).href;
-    const manifest = {
-      name: "1240: Бросок на Неву — RTS 1:1",
-      short_name: "Нева 1240",
-      start_url: startUrl,
-      scope: startUrl,
-      display: "standalone",
-      background_color: "#141820",
-      theme_color: "#141820",
-      icons: [
-        { src: icon192, sizes: "192x192", type: "image/png", purpose: "any maskable" },
-        { src: icon512, sizes: "512x512", type: "image/png", purpose: "any maskable" }
-      ]
-    };
-    const manifestBlob = new Blob([JSON.stringify(manifest)], { type: 'application/json' });
-    const link = document.createElement('link');
-    link.rel = 'manifest';
-    link.href = URL.createObjectURL(manifestBlob);
-    document.head.appendChild(link);
-  })();
-
-  const TOTAL_DISTANCE = 210;
-  const STORAGE_KEY = 'nevsky_pilot_1to1_v2';
-
-  const WAYPOINTS = [
-    { dist: 0,   x: 60,  y: 182, name: "Великий Новгород (Сбор у Софии)" },
-    { dist: 65,  x: 235, y: 130, name: "Грузино и Волховские пороги" },
-    { dist: 125, x: 385, y: 102, name: "Старая Ладога (Соединение с ладожанами)" },
-    { dist: 165, x: 515, y: 86,  name: "Исток Невы (Ореховый остров)" },
-    { dist: 210, x: 695, y: 56,  name: "Устье Ижоры — лагерь шведов" }
-  ];
-
-  function createInitialState() {
-    const now = Date.now();
-    return {
-      startedAt: now,
-      lastTickAt: now,
-      virtualOffsetMs: 0,
-      distance: 0,
-      pace: 'normal',
-      isHalted: false,
-      activeTask: null, // { type: 'shoeing' | 'camp_night' | 'camp_day', startedAt, finishesAt, applied: false }
-      troops: 420,
-      stealth: 85,
-      morale: 80,
-      fatigue: 15,
-      scoutCooldownUntil: 0,
-      campCooldownUntil: 0,
-      resolvedEvents: [],
-      battleFinished: false,
-      logs: [
-        { ts: now, text: "Старейшина ижорской земли Пелгусий прислал вестового: шведские шнеки вошли в Неву и встали у устья Ижоры." }
-      ]
-    };
-  }
-
-  let state = loadState();
-
-  function loadState() {
-    try {
-      const raw = localStorage.getItem(STORAGE_KEY);
-      if (raw) {
-        const parsed = JSON.parse(raw);
-        return Object.assign(createInitialState(), parsed);
-      }
-    } catch (e) {}
-    return createInitialState();
-  }
-
-  function saveState() {
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-    } catch (e) {}
-  }
-
-  function getNow() {
-    return Date.now() + state.virtualOffsetMs;
-  }
-
-  function formatTime(ts) {
-    const d = new Date(ts);
-    return d.toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' });
-  }
-
-  function formatDurationLeft(ms) {
-    const totalSec = Math.max(0, Math.ceil(ms / 1000));
-    const hrs = Math.floor(totalSec / 3600);
-    const mins = Math.floor((totalSec % 3600) / 60);
-    const secs = totalSec % 60;
-    if (hrs > 0) return `${hrs} ч ${mins} мин`;
-    if (mins > 0) return `${mins} мин ${secs} сек`;
-    return `${secs} сек`;
-  }
-
-  function getDayPhase(ts) {
-    const h = new Date(ts).getHours();
-    if (h >= 6 && h < 18) return { id: 'day', name: 'День', icon: '☀️' };
-    if (h >= 18 && h < 22) return { id: 'dusk', name: 'Сумерки', icon: '🌅' };
-    return { id: 'night', name: 'Ночь (Дозоры)', icon: '🌙' };
-  }
-
-  function addLog(text, atTs) {
-    state.logs.unshift({ ts: atTs || getNow(), text });
-    if (state.logs.length > 40) state.logs.pop();
-  }
-
-  function simulateProgress() {
-    const now = getNow();
-    const dtHours = Math.max(0, (now - state.lastTickAt) / 3600000);
-    state.lastTickAt = now;
-
-    // Завершение активной задачи привала / перековки по реальному времени
-    if (state.activeTask && !state.activeTask.applied && now >= state.activeTask.finishesAt) {
-      const task = state.activeTask;
-      task.applied = true;
-      if (task.type === 'shoeing') {
-        state.fatigue = Math.max(0, state.fatigue - 10);
-        state.morale = Math.min(100, state.morale + 5);
-        addLog("Кузнецы завершили перековку коней на привале — усталость снизилась (−10%), боевой дух вырос (+5%). Колонна готова сняться с привала.", task.finishesAt);
-      } else if (task.type === 'camp_night') {
-        state.stealth = Math.min(100, state.stealth + 8);
-        state.morale = Math.min(100, state.morale + 5);
-        addLog("Ночной обход караулов завершён: посты проверены (+8% скрытности, +5% морали).", task.finishesAt);
-      } else if (task.type === 'camp_day') {
-        state.fatigue = Math.max(0, state.fatigue - 6);
-        state.morale = Math.min(100, state.morale + 6);
-        addLog("Дневной смотр обоза завершён: упряжь подтянута, бойцы отдохнули на привале.", task.finishesAt);
-      }
-      state.activeTask = null;
-    }
-
-    // Движение колонны идёт ТОЛЬКО если поход начат, отряд НЕ остановлен на привале и не в активной задаче
-    const isMoving = !state.isHalted && !state.activeTask && state.distance < TOTAL_DISTANCE && state.resolvedEvents.includes('council_start');
-
-    if (dtHours > 0 && isMoving) {
-      const speedMap = { stealth: 2.1, normal: 2.9, forced: 3.9 };
-      const speed = speedMap[state.pace] || 2.9;
-      const prevDist = state.distance;
-      state.distance = Math.min(TOTAL_DISTANCE, state.distance + dtHours * speed);
-
-      if (state.pace === 'forced') {
-        state.fatigue = Math.min(100, state.fatigue + dtHours * 1.4);
-        state.stealth = Math.max(20, state.stealth - dtHours * 0.7);
-      } else if (state.pace === 'stealth') {
-        state.fatigue = Math.max(5, state.fatigue - dtHours * 0.4);
-        state.stealth = Math.min(100, state.stealth + dtHours * 0.5);
-      } else {
-        state.fatigue = Math.min(85, state.fatigue + dtHours * 0.35);
-      }
-
-      if (prevDist < 65 && state.distance >= 65) {
-        addLog("Дружина прошла Волховские пороги у Грузино. Обоз переправлен без потерь.");
-      }
-      if (prevDist < 125 && state.distance >= 125) {
-        state.troops += 85;
-        addLog("Прибыли в Старую Ладогу! К войску присоединились 85 ладожан во главе с посадником.");
-      }
-      if (prevDist < 165 && state.distance >= 165) {
-        addLog("Вышли из Ладожского озера в исток Невы. До лагеря шведов у Ижоры остаётся последний переход.");
-      }
-    } else if (dtHours > 0 && (state.isHalted || state.activeTask)) {
-      // На стоянке усталость понемногу снижается
-      state.fatigue = Math.max(0, state.fatigue - dtHours * 1.5);
-    }
-
-    saveState();
-  }
-
-  function startRestAndShoeing() {
-    const now = getNow();
-    // Останавливаем колонну на привал и запускаем перековку на 45 реальных минут (2700000 мс)
-    state.isHalted = true;
-    state.campCooldownUntil = now + 2 * 3600000;
-    const durationMs = 45 * 60 * 1000;
-    state.activeTask = {
-      type: 'shoeing',
-      startedAt: now,
-      finishesAt: now + durationMs,
-      applied: false
-    };
-    addLog("Колонна остановлена на привал: кузнецы приступили к перековке коней (около 45 мин). Марш возобновится после завершения и команды выдвигаться.");
-    saveState();
-  }
-
-  function resumeMarch() {
-    if (state.activeTask && !state.activeTask.applied) {
-      openModal(
-        "Привал ещё не окончен",
-        `Кузнецы и дозорные ещё заняты делом. Осталось около ${formatDurationLeft(state.activeTask.finishesAt - getNow())}. Снять отряд с привала досрочно?`,
-        [
-          {
-            label: "Снять отряд с привала и идти дальше",
-            hint: "Текущая работа на стоянке прервётся без полного бонуса",
-            action: () => {
-              state.activeTask = null;
-              state.isHalted = false;
-              addLog("Дружина досрочно снялась с привала и продолжила марш.");
-              closeModal();
-            }
-          },
-          {
-            label: "Остаться на привале и дождаться завершения",
-            hint: "Колонна останется на месте",
-            action: closeModal
-          }
-        ]
-      );
-      return;
-    }
-    state.isHalted = false;
-    state.activeTask = null;
-    addLog("Колонна снялась с привала и продолжила марш по маршруту.");
-    saveState();
-    render();
-  }
-
-  function getAvailableEvents() {
-    const events = [];
-
-    if (!state.resolvedEvents.includes('council_start')) {
-      events.push({
-        id: 'council_start',
-        urgent: true,
-        title: 'Военный совет у Святой Софии (Старт похода)',
-        text: 'Шведы ярла Биргера уже в устье Ижоры. Ждать суздальские полки отца — потерять минимум неделю. Выступать немедленно малой дружиной и охочими новгородцами?',
-        choices: [
-          {
-            label: 'Выступить немедленно налегке (Исторический выбор)',
-            hint: 'Старт марша прямо сейчас · +15% скрытности, 420 воинов',
-            effect: () => {
-              state.isHalted = false;
-              state.stealth = Math.min(100, state.stealth + 15);
-              addLog("Князь Александр сказал дружине: «Не в силе Бог, а в правде!» Войско выступило из Новгорода налегке.");
-            }
-          },
-          {
-            label: 'Потратить полдня на добор ополчения',
-            hint: '+90 воинов, но −15% скрытности и тяжелее обоз',
-            effect: () => {
-              state.isHalted = false;
-              state.troops += 90;
-              state.stealth = Math.max(30, state.stealth - 15);
-              state.fatigue += 10;
-              addLog("Собрали дополнительные сотни ополчения и выступили из Новгорода с обозом.");
-            }
-          }
-        ]
-      });
-    }
-
-    if (state.distance >= 65 && !state.resolvedEvents.includes('volkhov_crossing')) {
-      events.push({
-        id: 'volkhov_crossing',
-        urgent: false,
-        title: 'Развилка у Волховских порогов',
-        text: 'Разъезды докладывают: по береговому тракту идти быстрее, но там ходят торговые обозы. Лесными тропами тише, но тяжелее коням.',
-        choices: [
-          {
-            label: 'Идти лесной просекой вдоль берега',
-            hint: '+12% скрытности · +8% усталости',
-            effect: () => {
-              state.stealth = Math.min(100, state.stealth + 12);
-              state.fatigue = Math.min(100, state.fatigue + 8);
-              addLog("Свернули на глухую лесную дорогу — пыль от копыт не видна со стороны залива.");
-            }
-          },
-          {
-            label: 'Гнать по открытому тракту',
-            hint: '+12 вёрст рывком · −12% скрытности',
-            effect: () => {
-              state.distance = Math.min(TOTAL_DISTANCE, state.distance + 12);
-              state.stealth = Math.max(15, state.stealth - 12);
-              addLog("Дружина прошла открытым трактом и выиграла несколько часов пути.");
-            }
-          }
-        ]
-      });
-    }
-
-    if (state.distance >= 145 && !state.resolvedEvents.includes('pelgusiy_report')) {
-      events.push({
-        id: 'pelgusiy_report',
-        urgent: true,
-        title: 'Встреча с Пелгусием на рассвете',
-        text: 'Старейшина ижорцев лично встретил князя: шведы раскинули шатры на берегу у слияния Ижоры и Невы, часть рати на кораблях, дозоры беспечны.',
-        choices: [
-          {
-            label: 'План: конный удар в центр + пешая рать рубит сходни кораблей',
-            hint: 'Оптимальная тактика · +15% боевого духа',
-            effect: () => {
-              state.morale = Math.min(100, state.morale + 15);
-              addLog("Пелгусий указал скрытый подход к лагерю. Гавриле Олексичу поручено отрезать шведов от шнеков.");
-            }
-          },
-          {
-            label: 'Остановить отряд на привал перед выходом к устью Ижоры',
-            hint: 'Останавливает колонну на 30 мин для отдыха',
-            effect: () => {
-              const now = getNow();
-              state.isHalted = true;
-              state.activeTask = {
-                type: 'camp_day',
-                startedAt: now,
-                finishesAt: now + 30 * 60 * 1000,
-                applied: false
-              };
-              addLog("Дружина остановилась на привал в лесной лощине перед выходом к устью Ижоры.");
-            }
-          }
-        ]
-      });
-    }
-
-    if (state.distance >= TOTAL_DISTANCE && !state.battleFinished) {
-      events.push({
-        id: 'nevskaya_battle',
-        urgent: true,
-        title: '⚔️ КУЛЬМИНАЦИЯ: Устье Ижоры — Невская битва!',
-        text: `Войско вышло к шведскому лагерю. Скрытность подхода: ${Math.round(state.stealth)}%, усталость: ${Math.round(state.fatigue)}%, воинов в строю: ${state.troops}. Пора вести дружину в атаку!`,
-        choices: [
-          {
-            label: 'Внезапный удар дружиной на шатёр ярла (Личный бой)',
-            hint: 'Решающая атака на рассвете',
-            effect: () => resolveBattle('charge')
-          },
-          {
-            label: 'Охват лагеря с двух сторон и отсечение от кораблей',
-            hint: 'Меньше потерь при высокой скрытности',
-            effect: () => resolveBattle('flank')
-          }
-        ]
-      });
-    }
-
-    return events;
-  }
-
-  function resolveBattle(tactic) {
-    state.battleFinished = true;
-    const score = state.stealth * 0.45 + state.morale * 0.35 + (100 - state.fatigue) * 0.25 + (tactic === 'flank' ? 8 : 5);
-    let outcomeText = "";
-    if (score >= 72) {
-      const losses = Math.round(state.troops * 0.05);
-      state.troops -= losses;
-      outcomeText = `Полная победа на Неве! Благодаря внезапности (${Math.round(state.stealth)}%) шведы не успели выстроить строй, сходни кораблей порублены. Потери дружины минимальны: ${losses} воинов. Глава 1 завершена!`;
-    } else {
-      const losses = Math.round(state.troops * 0.14);
-      state.troops -= losses;
-      outcomeText = `Тяжёлая победа у Ижоры! Шведы успели занять оборону у кораблей, но натиск дружины опрокинул их к ночи. Потери: ${losses} воинов. Глава 1 завершена!`;
-    }
-    addLog("⚔️ " + outcomeText);
-    openModal("Итог Невской битвы (15 июля 1240)", outcomeText, [
-      { label: "Завершить главу", action: closeModal }
-    ]);
-  }
-
-  function renderMicroActions() {
-    const now = getNow();
-    const phase = getDayPhase(now);
-    const container = document.getElementById('micro-actions');
-
-    const scoutReady = now >= state.scoutCooldownUntil;
-    const campReady = now >= state.campCooldownUntil && !state.activeTask;
-    const nightMode = phase.id === 'night';
-
-    container.innerHTML = `
-      <div class="action-tile">
-        <div>
-          <h4>${nightMode ? '🔥 Ночной обход дозоров' : '⛺ Привал и осмотр обоза'}</h4>
-          <p>${nightMode
-            ? 'Ночь в реальном времени: проверь костры, смену часовых и настрой новгородцев.'
-            : 'Останавливает колонну на привал и отправляет кузнецов перековывать коней в реальном времени.'}</p>
+  <main class="layout">
+    <section aria-label="Карта похода и выбор маршрута">
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">Карта похода от Новгорода к устью Ижоры</h2>
+          <span class="badge badge-gold" id="schedule-status-badge">Суточный режим активен</span>
         </div>
-        <button ${campReady ? '' : 'disabled'} onclick="triggerCampCheck()">
-          ${state.activeTask ? 'Работа на привале идёт...' : (campReady ? (nightMode ? 'Обойти ночные посты' : 'Встать на привал и перековать') : 'Доступно позже')}
-        </button>
-      </div>
 
-      <div class="action-tile">
-        <div>
-          <h4>🐎 Выслать конный разъезд</h4>
-          <p>Быстрая рекогносцировка впереди колонны: поиск бродов, перехват вражеских лазутчиков.</p>
+        <div class="map-frame">
+          <img
+            class="map-base"
+            src="assets/map-1240.jpg"
+            alt="Историческая карта-подложка похода 1240 года"
+            onerror="this.src='../assets/map-1240.jpg'; this.onerror=null;"
+          />
+          <svg class="map-overlay" viewBox="0 0 1000 1120" aria-label="Векторный трек похода и позиция дружины">
+            <!-- Опорные линии трёх вариантов похода поверх JPEG-подложки -->
+            <path
+              id="track-volok"
+              d="M 240 970 C 260 800, 310 660, 405 540 C 485 440, 560 320, 650 165"
+              fill="none"
+              stroke="#58c78a"
+              stroke-width="6"
+              stroke-dasharray="10 6"
+              opacity="0.65"
+            />
+            <path
+              id="track-neva"
+              d="M 240 970 C 290 790, 390 650, 535 505 C 620 420, 645 290, 650 165"
+              fill="none"
+              stroke="#58b4e6"
+              stroke-width="5"
+              stroke-dasharray="6 6"
+              opacity="0.55"
+            />
+            <path
+              id="track-naziya"
+              d="M 240 970 C 205 785, 225 605, 345 450 C 445 320, 550 245, 650 165"
+              fill="none"
+              stroke="#f0ad4e"
+              stroke-width="5"
+              stroke-dasharray="4 7"
+              opacity="0.55"
+            />
+
+            <!-- Активная подсветка выбранного маршрута -->
+            <path
+              id="active-route-highlight"
+              d="M 240 970 C 260 800, 310 660, 405 540 C 485 440, 560 320, 650 165"
+              fill="none"
+              stroke="#d8a657"
+              stroke-width="8"
+              stroke-linecap="round"
+            />
+
+            <!-- Ключевые точки пути -->
+            <circle cx="240" cy="970" r="10" fill="#edf2f7" stroke="#12161f" stroke-width="3" />
+            <text x="258" y="975" fill="#edf2f7" font-size="18" font-weight="700">Великий Новгород</text>
+
+            <circle cx="650" cy="165" r="11" fill="#e06c75" stroke="#12161f" stroke-width="3" />
+            <text x="668" y="170" fill="#edf2f7" font-size="18" font-weight="700">Устье Ижоры (лагерь шведов)</text>
+
+            <!-- Живой маркер дружины -->
+            <g id="live-army-marker" transform="translate(240, 970)">
+              <circle r="15" fill="rgba(216, 166, 87, 0.28)" />
+              <circle r="8" fill="#d8a657" stroke="#12161f" stroke-width="3" />
+            </g>
+          </svg>
         </div>
-        <button ${scoutReady ? '' : 'disabled'} onclick="triggerScoutPatrol()">
-          ${scoutReady ? 'Выйти в дозор (5 мин)' : 'Разъезд в пути'}
-        </button>
+
+        <div class="map-caption">
+          <span id="route-summary-caption">Выбран путь: Тосненский волок (скрытный обход)</span>
+          <span id="distance-readout">0 / 235 вёрст</span>
+        </div>
       </div>
-    `;
-  }
 
-  function triggerCampCheck() {
-    const now = getNow();
-    const isNight = getDayPhase(now).id === 'night';
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">Выбор маршрута похода</h2>
+          <span class="badge" id="route-lock-badge">Доступен выбор на старте</span>
+        </div>
+        <div class="route-list" id="route-buttons">
+          <button type="button" class="route-btn" data-route="volok" onclick="setRouteOption('volok')">
+            <div class="route-top">
+              <span>1. Тосненский волок (скрытный обход)</span>
+              <span>235 вёрст</span>
+            </div>
+            <div class="route-meta">Скрытность +12% · Усталость +6% · Множитель скорости ×0.95</div>
+          </button>
 
-    if (isNight) {
-      state.isHalted = true;
-      state.campCooldownUntil = now + 4 * 3600000;
-      state.activeTask = {
-        type: 'camp_night',
-        startedAt: now,
-        finishesAt: now + 30 * 60 * 1000,
-        applied: false
-      };
-      addLog("Отряд остановился на ночной привал; князь пошёл проверять костры и караулы (около 30 мин).");
-      saveState();
-      render();
-    } else {
-      startRestAndShoeing();
-      render();
-    }
-  }
+          <button type="button" class="route-btn" data-route="neva" onclick="setRouteOption('neva')">
+            <div class="route-top">
+              <span>2. Прямо по Неве (быстрый ход)</span>
+              <span>225 вёрст</span>
+            </div>
+            <div class="route-meta">Скрытность −16% · Усталость −2% · Множитель скорости ×1.08</div>
+          </button>
 
-  function triggerScoutPatrol() {
-    const now = getNow();
-    state.scoutCooldownUntil = now + 3 * 3600000;
-    openModal(
-      "🐎 Стычка передового разъезда",
-      "В двух верстах впереди ваш разъезд заметил троих чудских лазутчиков, наблюдавших за рекой со скалистого уступа.",
-      [
-        {
-          label: "Тихо окружить и взять языками без шума",
-          hint: "+14% скрытности · узнали расположение пикетов",
-          action: () => {
-            state.stealth = Math.min(100, state.stealth + 14);
-            addLog("Разъезд без шума перехватил вражеских лазутчиков и выведал расположение шведских постов.");
-            closeModal();
-          }
-        },
-        {
-          label: "Обойти стороной, не рискуя людьми",
-          hint: "+5% скрытности · без риска",
-          action: () => {
-            state.stealth = Math.min(100, state.stealth + 5);
-            addLog("Дозор скрытно обошёл наблюдательный пост врага лесной низиной.");
-            closeModal();
-          }
-        }
-      ]
-    );
-    saveState();
-  }
+          <button type="button" class="route-btn" data-route="naziya" onclick="setRouteOption('naziya')">
+            <div class="route-top">
+              <span>3. Сухопутно через Назию</span>
+              <span>240 вёрст</span>
+            </div>
+            <div class="route-meta">Скрытность +5% · Усталость +14% · Множитель скорости ×0.88</div>
+          </button>
+        </div>
+      </div>
+    </section>
 
-  function setPace(pace) {
-    state.pace = pace;
-    if (state.isHalted && !state.activeTask) {
-      state.isHalted = false;
-      addLog("Дружина снялась с привала и продолжила движение.");
-    }
-    const labels = { stealth: 'скрытный шаг', normal: 'походный строй', forced: 'форсированный марш' };
-    addLog(`Изменён темп движения: ${labels[pace]}.`);
-    saveState();
-    render();
-  }
+    <section aria-label="Управление походом, суточный график и дневник">
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">Состояние дружины и похода</h2>
+          <span class="badge" id="posture-badge">Готов к выступлению</span>
+        </div>
 
-  function advanceHours(hours) {
-    state.virtualOffsetMs += hours * 3600000;
-    simulateProgress();
-    render();
-  }
+        <div class="stats-grid">
+          <div class="stat-box">
+            <div class="stat-label">Силы дружины и рати</div>
+            <div class="stat-val" id="stat-troops">420</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">Скрытность марша</div>
+            <div class="stat-val" id="stat-stealth">85%</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">Боевой дух</div>
+            <div class="stat-val" id="stat-morale">80%</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">Усталость коней и людей</div>
+            <div class="stat-val" id="stat-fatigue">15%</div>
+          </div>
+        </div>
 
-  function cycleTimeOfDay() {
-    advanceHours(6);
-  }
+        <div class="progress-wrap">
+          <div style="display:flex; justify-content:space-between; font-size:13px;">
+            <span>Продвижение к устью Ижоры</span>
+            <strong id="progress-percent">0%</strong>
+          </div>
+          <div class="progress-bar">
+            <div class="progress-fill" id="progress-fill"></div>
+          </div>
+        </div>
 
-  function resetCampaign() {
-    state = createInitialState();
-    saveState();
-    render();
-  }
+        <div class="night-notice" id="schedule-explanation">
+          <strong>Суточный график похода:</strong> отряд двигается днём и в сумерках. С наступлением ночи колонна по умолчанию встаёт на плановую стоянку для отдыха и караулов — если вы не отдадите особый приказ «Форсированно» или «Скрытно».
+        </div>
 
-  function openModal(title, body, choices) {
-    document.getElementById('modal-title').textContent = title;
-    document.getElementById('modal-body').textContent = body;
-    const box = document.getElementById('modal-choices');
-    box.innerHTML = '';
-    choices.forEach(c => {
-      const btn = document.createElement('button');
-      btn.className = 'choice-btn';
-      btn.innerHTML = `${c.label}${c.hint ? `<small>${c.hint}</small>` : ''}`;
-      btn.onclick = () => {
-        c.action();
-        saveState();
-        render();
-      };
-      box.appendChild(btn);
-    });
-    document.getElementById('modal').classList.add('open');
-  }
+        <div class="controls-group">
+          <span class="group-label">Темп движения / Приказ</span>
+          <div class="btn-row">
+            <button type="button" class="action-btn" id="pace-stealth" onclick="setPace('stealth')">
+              🌲 Скрытно<br><small style="color:var(--text-muted)">Тише · Меньше усталости</small>
+            </button>
+            <button type="button" class="action-btn active" id="pace-normal" onclick="setPace('normal')">
+              🐎 Походный строй<br><small style="color:var(--text-muted)">Базовый ритм (день)</small>
+            </button>
+            <button type="button" class="action-btn" id="pace-forced" onclick="setPace('forced')">
+              ⚡ Форсированно<br><small style="color:var(--text-muted)">Быстрее · +Усталость</small>
+            </button>
+          </div>
+        </div>
 
-  function closeModal() {
-    document.getElementById('modal').classList.remove('open');
-  }
+        <div class="controls-group">
+          <span class="group-label">Управление стоянкой и делами</span>
+          <div class="btn-row">
+            <button type="button" class="action-btn" id="halt-toggle-btn" onclick="toggleHalt()">
+              🏕 Встать на привал
+            </button>
+            <button type="button" class="action-btn" id="task-shoeing-btn" onclick="startTask('shoeing')">
+              🔨 Перековка коней
+            </button>
+            <button type="button" class="action-btn" id="task-camp-btn" onclick="startTask('camp')">
+              🛡 Осмотр / Дозоры
+            </button>
+          </div>
+          <div style="margin-top:8px; display:flex; justify-content:space-between; align-items:center; gap:8px;">
+            <span class="badge" id="patrol-hint">Суточный график активен</span>
+            <button type="button" class="action-btn badge-gold" id="start-council-btn" onclick="triggerCouncilStart()">
+              ⚔ Выступить из Новгорода
+            </button>
+          </div>
+        </div>
 
-  function getMarkerCoords(dist) {
-    for (let i = 0; i < WAYPOINTS.length - 1; i++) {
-      const a = WAYPOINTS[i];
-      const b = WAYPOINTS[i + 1];
-      if (dist >= a.dist && dist <= b.dist) {
-        const t = (dist - a.dist) / (b.dist - a.dist);
-        return {
-          x: a.x + (b.x - a.x) * t,
-          y: a.y + (b.y - a.y) * t,
-          label: t < 0.5 ? a.name : `На пути к: ${b.name}`
+        <div id="battle-panel" class="battle-banner" style="display:none;">
+          <strong style="font-size:15px; display:block; margin-bottom:4px;">⚔ Выход к лагерю шведов у устья Ижоры</strong>
+          <p id="battle-summary-text" style="margin:0 0 10px; font-size:13.5px;"></p>
+          <button type="button" class="action-btn active" onclick="resolveNevaBattle()">
+            Нанести удар по шведскому стану
+          </button>
+        </div>
+
+        <div class="debug-bar">
+          <span>⏱ Проверка ритма 1:1:</span>
+          <button type="button" class="action-btn" onclick="advanceHours(1)">+1 час</button>
+          <button type="button" class="action-btn" onclick="advanceHours(6)">+6 часов</button>
+          <button type="button" class="action-btn" onclick="cycleTimeOfDay()">Сменить время суток</button>
+          <button type="button" class="action-btn" onclick="resetMarchState()">Сброс</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">Походный дневник</h2>
+          <span class="badge" id="active-task-badge">Задач нет</span>
+        </div>
+        <div class="log-box" id="log-box"></div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    // Регистрация легкого манифеста PWA для автономного открытия раздела марша
+    (function registerPWA() {
+      try {
+        const startUrl = new URL("./", location.href).href;
+        const icon192 = new URL("../icons/icon-192.png", location.href).href;
+        const icon512 = new URL("../icons/icon-512.png", location.href).href;
+        const manifest = {
+          name: "1240: Сразу на Неву — RTS 1:1",
+          short_name: "Нева 1240",
+          start_url: startUrl,
+          scope: startUrl,
+          display: "standalone",
+          background_color: "#141820",
+          theme_color: "#141820",
+          icons: [
+            { src: icon192, sizes: "192x192", type: "image/png", purpose: "any maskable" },
+            { src: icon512, sizes: "512x512", type: "image/png", purpose: "any maskable" }
+          ]
         };
+        const manifestBlob = new Blob([JSON.stringify(manifest)], { type: "application/json" });
+        const link = document.createElement("link");
+        link.rel = "manifest";
+        link.href = URL.createObjectURL(manifestBlob);
+        document.head.appendChild(link);
+      } catch (err) {
+        console.warn("Манифест PWA не зарегистрирован:", err);
+      }
+    })();
+
+    // Конфигурация трёх доступных путей от Новгорода до устья Ижоры
+    const ROUTE_CONFIG = {
+      volok: {
+        id: "volok",
+        label: "Тосненский волок (скрытный обход)",
+        trackId: "track-volok",
+        totalDist: 235,
+        speedMult: 0.95,
+        stealthDelta: 12,
+        fatigueDelta: 6
+      },
+      neva: {
+        id: "neva",
+        label: "Прямо по Неве (быстрый ход)",
+        trackId: "track-neva",
+        totalDist: 225,
+        speedMult: 1.08,
+        stealthDelta: -16,
+        fatigueDelta: -2
+      },
+      naziya: {
+        id: "naziya",
+        label: "Сухопутно через Назию",
+        trackId: "track-naziya",
+        totalDist: 240,
+        speedMult: 0.88,
+        stealthDelta: 5,
+        fatigueDelta: 14
+      }
+    };
+
+    const STORAGE_KEY = "nevsky_pilot_1to1_v5_daily_schedule";
+
+    function createInitialState() {
+      const now = Date.now();
+      return {
+        startedAt: now,
+        lastTickAt: now,
+        virtualOffsetMs: 0,
+        route: "volok",
+        distance: 0,
+        pace: "normal",
+        isHalted: false,
+        activeTask: null,
+        troops: 420,
+        stealth: 85,
+        morale: 80,
+        fatigue: 15,
+        scoutCooldownUntil: 0,
+        campCooldownUntil: 0,
+        resolvedEvents: [],
+        battleFinished: false,
+        logs: [
+          {
+            ts: now,
+            text: "Старейшина ижорской земли Пелгусий прислал вестового: шведские шнеки вошли в Неву и встали у устья Ижоры."
+          },
+          {
+            ts: now,
+            text: "Установлен суточный график похода: днём колонна идёт по маршруту, а ночью по умолчанию встаёт на плановую стоянку, если не отдан приказ «Форсированно» или «Скрытно»."
+          }
+        ]
+      };
+    }
+
+    let state = loadState();
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          return Object.assign(createInitialState(), JSON.parse(raw));
+        }
+      } catch (e) {}
+      return createInitialState();
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {}
+    }
+
+    function getNow() {
+      return Date.now() + state.virtualOffsetMs;
+    }
+
+    function getTotalDist() {
+      return (ROUTE_CONFIG[state.route] || ROUTE_CONFIG.volok).totalDist;
+    }
+
+    function formatTime(ts) {
+      const d = new Date(ts);
+      return d.toLocaleTimeString("ru-RU", { hour: "2-digit", minute: "2-digit" });
+    }
+
+    function getTimePhaseInfo(ts) {
+      const hour = new Date(ts).getHours();
+      if (hour >= 22 || hour < 6) {
+        return { id: "night", name: "Ночь", icon: "🌙", isNight: true };
+      }
+      if (hour >= 18) {
+        return { id: "dusk", name: "Сумерки", icon: "🌅", isNight: false };
+      }
+      return { id: "day", name: "День", icon: "☀️", isNight: false };
+    }
+
+    function addLog(text, ts = getNow()) {
+      state.logs.unshift({ ts, text });
+      if (state.logs.length > 60) {
+        state.logs.length = 60;
       }
     }
-    const last = WAYPOINTS[WAYPOINTS.length - 1];
-    return { x: last.x, y: last.y, label: last.name };
-  }
 
-  function render() {
-    simulateProgress();
-    const now = getNow();
-    const phase = getDayPhase(now);
-
-    document.body.className = `phase-${phase.id}`;
-    document.getElementById('phase-icon').textContent = phase.icon;
-    document.getElementById('game-clock').textContent = formatTime(now);
-    document.getElementById('phase-name').textContent = phase.name;
-
-    const postureBadge = document.getElementById('posture-badge');
-    const campPanel = document.getElementById('camp-status-panel');
-
-    if (state.activeTask) {
-      const remMs = Math.max(0, state.activeTask.finishesAt - now);
-      postureBadge.className = 'badge camp';
-      postureBadge.textContent = `Привал · ${formatDurationLeft(remMs)}`;
-      campPanel.style.display = 'block';
-      campPanel.innerHTML = `
-        <div class="camp-banner">
-          <div>
-            <strong>⛺ Колонна остановлена на привале — идёт перековка / проверка</strong>
-            <span>Марш на паузе. Осталось времени (1:1): ${formatDurationLeft(remMs)}</span>
-          </div>
-          <button class="camp-btn" onclick="resumeMarch()">Снять с привала</button>
-        </div>
-      `;
-    } else if (state.isHalted) {
-      postureBadge.className = 'badge camp';
-      postureBadge.textContent = 'На привале (стоянка)';
-      campPanel.style.display = 'block';
-      campPanel.innerHTML = `
-        <div class="camp-banner">
-          <div>
-            <strong>⛺ Отряд стоит на привале</strong>
-            <span>Перековка завершена, колонна ждёт приказа на выступление.</span>
-          </div>
-          <button class="camp-btn" onclick="resumeMarch()">🐎 Выступать дальше</button>
-        </div>
-      `;
-    } else {
-      postureBadge.className = 'badge';
-      postureBadge.textContent = state.resolvedEvents.includes('council_start') ? 'На марше' : 'Ожидание приказа';
-      campPanel.style.display = 'none';
-      campPanel.innerHTML = '';
+    function triggerCouncilStart() {
+      if (!state.resolvedEvents.includes("council_start")) {
+        state.resolvedEvents.push("council_start");
+        state.isHalted = false;
+        const rCfg = ROUTE_CONFIG[state.route] || ROUTE_CONFIG.volok;
+        addLog(`Князь Александр выступил из Новгорода по маршруту «${rCfg.label}».`);
+        simulateProgress();
+        renderAll();
+      }
     }
 
-    document.getElementById('stat-troops').textContent = `${state.troops} воинов`;
-    document.getElementById('bar-troops').style.width = `${Math.min(100, (state.troops / 550) * 100)}%`;
+    function setRouteOption(routeKey) {
+      if (!ROUTE_CONFIG[routeKey]) return;
+      if (state.distance > 0 || state.resolvedEvents.includes("council_start")) {
+        addLog("Маршрут уже задан после выступления из Новгорода — смена пути в пути невозможна.");
+        renderAll();
+        return;
+      }
+      const prev = ROUTE_CONFIG[state.route] || ROUTE_CONFIG.volok;
+      const next = ROUTE_CONFIG[routeKey];
+      state.route = routeKey;
+      state.stealth = Math.max(10, Math.min(100, state.stealth - prev.stealthDelta + next.stealthDelta));
+      state.fatigue = Math.max(0, Math.min(100, state.fatigue - prev.fatigueDelta + next.fatigueDelta));
+      addLog(`Выбран маршрут: «${next.label}» (${next.totalDist} вёрст).`);
+      saveState();
+      renderAll();
+    }
 
-    document.getElementById('stat-stealth').textContent = `${Math.round(state.stealth)}%`;
-    document.getElementById('bar-stealth').style.width = `${state.stealth}%`;
+    function setPace(paceKey) {
+      if (!["stealth", "normal", "forced"].includes(paceKey)) return;
+      state.pace = paceKey;
+      state.isHalted = false;
+      const phase = getTimePhaseInfo(getNow());
+      if (paceKey === "forced") {
+        addLog(
+          phase.isNight
+            ? "Отдан ночной приказ «Форсированно»: дружина идёт ночью ради темпа, возрастает усталость и нагрузка на коней."
+            : "Установлен темп «Форсированно»: ускоренный переход ценой повышенной усталости."
+        );
+      } else if (paceKey === "stealth") {
+        addLog(
+          phase.isNight
+            ? "Отдан ночной приказ «Скрытно»: колонна тихо выдвигается в темноте для скрытного подхода."
+            : "Установлен темп «Скрытно»: отряд движется скрытно и бережёт силы."
+        );
+      } else {
+        addLog("Восстановлен «Походный строй» (движение днём и в сумерках, плановая стоянка ночью).");
+      }
+      saveState();
+      renderAll();
+    }
 
-    document.getElementById('stat-morale').textContent = `${Math.round(state.morale)}%`;
-    document.getElementById('bar-morale').style.width = `${state.morale}%`;
+    function toggleHalt() {
+      state.isHalted = !state.isHalted;
+      addLog(
+        state.isHalted
+          ? "Колонна встала на внеплановый привал: выставлены караулы, люди и кони отдыхают."
+          : "Привал окончен: дружина готова продолжать движение по суточному графику."
+      );
+      saveState();
+      renderAll();
+    }
 
-    document.getElementById('stat-fatigue').textContent = `${Math.round(state.fatigue)}%`;
-    document.getElementById('bar-fatigue').style.width = `${state.fatigue}%`;
+    function startTask(type) {
+      const now = getNow();
+      if (state.activeTask && !state.activeTask.applied && now < state.activeTask.finishesAt) {
+        addLog("Отряд уже занят текущим лагерным делом — дождитесь завершения.");
+        renderAll();
+        return;
+      }
 
-    const coords = getMarkerCoords(state.distance);
-    document.getElementById('army-marker').setAttribute('transform', `translate(${coords.x}, ${coords.y})`);
-    const ratio = state.distance / TOTAL_DISTANCE;
-    document.getElementById('route-progress').setAttribute('stroke-dashoffset', `${660 * (1 - ratio)}`);
-    document.getElementById('location-label').textContent = `Позиция: ${coords.label}`;
-    document.getElementById('distance-label').textContent = `Пройдено: ${Math.round(state.distance)} / ${TOTAL_DISTANCE} вёрст`;
+      if (type === "shoeing") {
+        state.isHalted = true;
+        state.activeTask = {
+          type: "shoeing",
+          label: "Перековка коней",
+          finishesAt: now + 2 * 3600000,
+          applied: false
+        };
+        addLog("Кузнецы приступили к перековке коней на стоянке (около 2 ч).");
+      } else {
+        const phase = getTimePhaseInfo(now);
+        state.isHalted = true;
+        state.activeTask = {
+          type: phase.isNight ? "camp_night" : "camp_day",
+          label: phase.isNight ? "Ночной обход караулов" : "Дневной смотр обоза",
+          finishesAt: now + 1.5 * 3600000,
+          applied: false
+        };
+        addLog(
+          phase.isNight
+            ? "Начат ночной обход караулов и проверка постов (около 1,5 ч)."
+            : "Начат дневной смотр обоза и проверка упряжи (около 1,5 ч)."
+        );
+      }
+      saveState();
+      renderAll();
+    }
 
-    const speedMap = { stealth: 2.1, normal: 2.9, forced: 3.9 };
-    const remDist = Math.max(0, TOTAL_DISTANCE - state.distance);
-    const remHours = Math.ceil(remDist / (speedMap[state.pace] || 2.9));
-    document.getElementById('eta-badge').textContent = remDist === 0
-      ? "Вышли к цели!"
-      : ((state.isHalted || state.activeTask) ? "Колонна на привале" : `До Ижоры: ~${remHours} ч`);
+    // Симулирует движение и отдых с учётом суточного графика:
+    // ночью по умолчанию колонна стоит на плановой ночной стоянке, если не задан приказ "forced" или "stealth".
+    function simulateProgress() {
+      const now = getNow();
+      const dtHours = Math.max(0, (now - state.lastTickAt) / 3600000);
+      state.lastTickAt = now;
+      const totalDist = getTotalDist();
+      const rCfg = ROUTE_CONFIG[state.route] || ROUTE_CONFIG.volok;
 
-    ['stealth', 'normal', 'forced'].forEach(p => {
-      document.getElementById(`pace-${p}`).classList.toggle('active', state.pace === p);
-    });
+      if (state.activeTask && !state.activeTask.applied && now >= state.activeTask.finishesAt) {
+        const task = state.activeTask;
+        task.applied = true;
+        if (task.type === "shoeing") {
+          state.fatigue = Math.max(0, state.fatigue - 10);
+          state.morale = Math.min(100, state.morale + 5);
+          addLog("Кузнецы завершили перековку коней на привале — усталость снизилась (−10%), боевой дух вырос (+5%).", task.finishesAt);
+        } else if (task.type === "camp_night") {
+          state.stealth = Math.min(100, state.stealth + 8);
+          state.morale = Math.min(100, state.morale + 5);
+          addLog("Ночной обход караулов завершён: посты проверены (+8% скрытности, +5% морали).", task.finishesAt);
+        } else if (task.type === "camp_day") {
+          state.fatigue = Math.max(0, state.fatigue - 6);
+          state.morale = Math.min(100, state.morale + 6);
+          addLog("Дневной смотр обоза завершён: упряжь подтянута, бойцы отдохнули на привале.", task.finishesAt);
+        }
+        state.activeTask = null;
+      }
 
-    const events = getAvailableEvents();
-    const evContainer = document.getElementById('events-container');
-    const evBadge = document.getElementById('events-count');
-    if (events.length === 0) {
-      evBadge.className = 'badge';
-      evBadge.textContent = (state.isHalted || state.activeTask) ? 'Отряд на привале' : 'Марш идёт по плану';
-      evContainer.innerHTML = `<p style="font-size:0.85rem; color:var(--text-muted);">Новых срочных донесений нет. ${
-        (state.isHalted || state.activeTask)
-          ? 'Колонна стоит на привале — можно дождаться окончания работы или выступить дальше.'
-          : 'Отряд движется в реальном времени 1:1 — можно встать на привал для перековки или выслать разъезд.'
-      }</p>`;
-    } else {
-      evBadge.className = 'badge alert';
-      evBadge.textContent = `${events.length} требует решения`;
-      evContainer.innerHTML = events.map(ev => `
-        <div class="event-card ${ev.urgent ? 'urgent' : ''}">
-          <h3>${ev.title}</h3>
-          <p>${ev.text}</p>
-          <div class="choices" id="choices-${ev.id}"></div>
-        </div>
-      `).join('');
+      const phase = getTimePhaseInfo(now);
+      const nightMarchAllowed = !phase.isNight || state.pace === "forced" || state.pace === "stealth";
+      const isMoving =
+        !state.isHalted &&
+        !state.activeTask &&
+        nightMarchAllowed &&
+        state.distance < totalDist &&
+        state.resolvedEvents.includes("council_start");
 
-      events.forEach(ev => {
-        const cBox = document.getElementById(`choices-${ev.id}`);
-        ev.choices.forEach(ch => {
-          const btn = document.createElement('button');
-          btn.className = 'choice-btn';
-          btn.innerHTML = `${ch.label}<small>${ch.hint}</small>`;
-          btn.onclick = () => {
-            if (!state.resolvedEvents.includes(ev.id) && ev.id !== 'nevskaya_battle') {
-              state.resolvedEvents.push(ev.id);
-            }
-            ch.effect();
-            saveState();
-            render();
-          };
-          cBox.appendChild(btn);
-        });
+      if (dtHours > 0 && isMoving) {
+        const speedMap = { stealth: 2.1, normal: 2.9, forced: 3.9 };
+        const nightMult = phase.isNight && state.pace === "stealth" ? 0.78 : 1.0;
+        const speed = (speedMap[state.pace] || 2.9) * rCfg.speedMult * nightMult;
+        const prevDist = state.distance;
+        state.distance = Math.min(totalDist, state.distance + dtHours * speed);
+
+        if (state.pace === "forced") {
+          state.fatigue = Math.min(100, state.fatigue + dtHours * (phase.isNight ? 1.85 : 1.4));
+          state.stealth = Math.max(20, state.stealth - dtHours * (phase.isNight ? 1.0 : 0.7));
+        } else if (state.pace === "stealth") {
+          state.fatigue = Math.max(5, state.fatigue - dtHours * 0.25);
+          state.stealth = Math.min(100, state.stealth + dtHours * 0.65);
+        } else {
+          state.fatigue = Math.min(85, state.fatigue + dtHours * 0.35);
+        }
+
+        const p1 = totalDist * 0.3;
+        const p2 = totalDist * 0.6;
+        const p3 = totalDist * 0.8;
+
+        if (prevDist < p1 && state.distance >= p1) {
+          addLog("Дружина прошла Волховские пороги. Обоз переправлен.");
+        }
+        if (prevDist < p2 && state.distance >= p2) {
+          state.troops += 85;
+          addLog("Подошли к Ладожскому рубежу: к отряду присоединились 85 ладожан.");
+        }
+        if (prevDist < p3 && state.distance >= p3) {
+          addLog(`Вышли на участок «${rCfg.label}». До устья Ижоры остаётся финальный бросок.`);
+        }
+      } else if (dtHours > 0 && state.resolvedEvents.includes("council_start") && state.distance < totalDist) {
+        // Плановая ночная стоянка или привал восстанавливают силы отряда
+        const recoveryRate = phase.isNight && !state.isHalted ? 2.0 : 1.4;
+        state.fatigue = Math.max(0, state.fatigue - dtHours * recoveryRate);
+        if (phase.isNight && !state.isHalted) {
+          state.morale = Math.min(100, state.morale + dtHours * 0.4);
+        }
+      }
+
+      saveState();
+    }
+
+    function resolveNevaBattle() {
+      if (state.battleFinished) return;
+      state.battleFinished = true;
+      const score = state.stealth * 0.45 + state.morale * 0.35 + (100 - state.fatigue) * 0.2;
+      if (score >= 55) {
+        state.morale = Math.min(100, state.morale + 12);
+        addLog(`Внезапный удар у устья Ижоры успешен (индекс готовности ${Math.round(score)}): шведский лагерь разбит с минимальными потерями!`);
+      } else {
+        state.troops = Math.max(180, state.troops - 55);
+        addLog(`Бой у устья Ижоры был тяжёлым (индекс готовности ${Math.round(score)}): лагерь взят, но дружина понесла заметный урон.`);
+      }
+      saveState();
+      renderAll();
+    }
+
+    function advanceHours(hours) {
+      state.virtualOffsetMs += hours * 3600000;
+      simulateProgress();
+      renderAll();
+    }
+
+    function cycleTimeOfDay() {
+      const phase = getTimePhaseInfo(getNow());
+      // Передвигаем виртуальное время к следующей фазе суток (День -> Сумерки -> Ночь -> День)
+      const targetHours = phase.id === "day" ? 19 : phase.id === "dusk" ? 23 : 9;
+      const cur = new Date(getNow());
+      const next = new Date(cur.getTime());
+      next.setHours(targetHours, 15, 0, 0);
+      if (next.getTime() <= cur.getTime()) {
+        next.setDate(next.getDate() + 1);
+      }
+      state.virtualOffsetMs += next.getTime() - cur.getTime();
+      simulateProgress();
+      renderAll();
+    }
+
+    function resetMarchState() {
+      localStorage.removeItem(STORAGE_KEY);
+      state = createInitialState();
+      renderAll();
+    }
+
+    function updateMapMarker() {
+      const rCfg = ROUTE_CONFIG[state.route] || ROUTE_CONFIG.volok;
+      const trackEl = document.getElementById(rCfg.trackId);
+      const highlightEl = document.getElementById("active-route-highlight");
+      const markerEl = document.getElementById("live-army-marker");
+
+      if (highlightEl && trackEl) {
+        highlightEl.setAttribute("d", trackEl.getAttribute("d"));
+      }
+
+      if (trackEl && markerEl && typeof trackEl.getPointAtLength === "function") {
+        const ratio = Math.max(0, Math.min(1, state.distance / getTotalDist()));
+        const pt = trackEl.getPointAtLength(trackEl.getTotalLength() * ratio);
+        markerEl.setAttribute("transform", `translate(${pt.x.toFixed(1)}, ${pt.y.toFixed(1)})`);
+      }
+    }
+
+    function renderAll() {
+      const now = getNow();
+      const phase = getTimePhaseInfo(now);
+      const totalDist = getTotalDist();
+      const rCfg = ROUTE_CONFIG[state.route] || ROUTE_CONFIG.volok;
+      const pct = Math.min(100, Math.round((state.distance / totalDist) * 100));
+
+      document.body.classList.remove("phase-day", "phase-dusk", "phase-night");
+      document.body.classList.add(`phase-${phase.id}`);
+
+      document.getElementById("time-phase-icon").textContent = phase.icon;
+      document.getElementById("clock-text").textContent = `${formatTime(now)} • ${phase.name}`;
+
+      const started = state.resolvedEvents.includes("council_start");
+      const nightMarchActive = phase.isNight && (state.pace === "forced" || state.pace === "stealth") && !state.isHalted && !state.activeTask;
+      const plannedNightHalt = phase.isNight && !nightMarchActive && started && state.distance < totalDist;
+
+      let postureText = "Готов к выступлению";
+      let postureClass = "badge";
+      if (!started) {
+        postureText = "Совет в Новгороде";
+        postureClass = "badge badge-gold";
+      } else if (state.distance >= totalDist) {
+        postureText = "У устья Ижоры";
+        postureClass = "badge badge-gold";
+      } else if (state.activeTask) {
+        postureText = state.activeTask.label;
+        postureClass = "badge badge-amber";
+      } else if (state.isHalted) {
+        postureText = "Внеплановый привал";
+        postureClass = "badge badge-amber";
+      } else if (plannedNightHalt) {
+        postureText = "Ночь — плановая стоянка";
+        postureClass = "badge";
+      } else if (nightMarchActive) {
+        postureText = state.pace === "forced" ? "Ночной форсированный марш" : "Ночной скрытный переход";
+        postureClass = "badge badge-green";
+      } else {
+        postureText = "На марше";
+        postureClass = "badge badge-green";
+      }
+
+      const postureBadge = document.getElementById("posture-badge");
+      postureBadge.textContent = postureText;
+      postureBadge.className = postureClass;
+
+      document.getElementById("schedule-status-badge").textContent = phase.isNight
+        ? nightMarchActive
+          ? "Ночь: особый приказ активен"
+          : "Ночь: плановая стоянка по умолчанию"
+        : "Суточный режим: дневной переход";
+
+      document.getElementById("schedule-explanation").innerHTML = phase.isNight
+        ? "<strong>Ночное время:</strong> по суточному графику дружина стоит лагерем и отдыхает, если не выбран ночной приказ «Форсированно» или «Скрытно»."
+        : "<strong>Суточный график похода:</strong> отряд идёт днём и в сумерках. С наступлением ночи колонна по умолчанию встаёт на плановую стоянку — если не задан ночной приказ.";
+
+      document.getElementById("route-summary-caption").textContent = `Выбран путь: ${rCfg.label}`;
+      document.getElementById("distance-readout").textContent = `${state.distance.toFixed(1)} / ${totalDist} вёрст`;
+      document.getElementById("progress-percent").textContent = `${pct}%`;
+      document.getElementById("progress-fill").style.width = `${pct}%`;
+
+      document.getElementById("stat-troops").textContent = String(state.troops);
+      document.getElementById("stat-stealth").textContent = `${Math.round(state.stealth)}%`;
+      document.getElementById("stat-morale").textContent = `${Math.round(state.morale)}%`;
+      document.getElementById("stat-fatigue").textContent = `${Math.round(state.fatigue)}%`;
+
+      document.querySelectorAll(".route-btn").forEach((btn) => {
+        const r = btn.getAttribute("data-route");
+        btn.classList.toggle("active", r === state.route);
+        btn.disabled = started || state.distance > 0;
       });
+      document.getElementById("route-lock-badge").textContent =
+        started || state.distance > 0 ? "Маршрут закреплён" : "Доступен выбор на старте";
+
+      ["stealth", "normal", "forced"].forEach((p) => {
+        document.getElementById(`pace-${p}`).classList.toggle("active", state.pace === p);
+      });
+
+      document.getElementById("halt-toggle-btn").textContent = state.isHalted
+        ? "▶ Сняться с привала"
+        : "🏕 Встать на привал";
+
+      document.getElementById("patrol-hint").textContent = phase.isNight
+        ? "Ночью по умолчанию стоянка; «Форсированно» / «Скрытно» ведут марш"
+        : "Днём идёт марш; вечером и ночью — отдых или спецприказ";
+
+      const startBtn = document.getElementById("start-council-btn");
+      startBtn.style.display = started ? "none" : "inline-flex";
+
+      const taskBadge = document.getElementById("active-task-badge");
+      if (state.activeTask && !state.activeTask.applied) {
+        const remMin = Math.max(1, Math.ceil((state.activeTask.finishesAt - now) / 60000));
+        taskBadge.textContent = `${state.activeTask.label} (~${remMin} мин)`;
+        taskBadge.className = "badge badge-amber";
+      } else {
+        taskBadge.textContent = "Задач нет";
+        taskBadge.className = "badge";
+      }
+
+      const battlePanel = document.getElementById("battle-panel");
+      if (state.distance >= totalDist && !state.battleFinished) {
+        battlePanel.style.display = "block";
+        document.getElementById("battle-summary-text").textContent =
+          `Дружина (${state.troops} чел.) вышла к устью Ижоры. Скрытность: ${Math.round(state.stealth)}%, мораль: ${Math.round(state.morale)}%, усталость: ${Math.round(state.fatigue)}%.`;
+      } else {
+        battlePanel.style.display = "none";
+      }
+
+      const logBox = document.getElementById("log-box");
+      logBox.innerHTML = state.logs
+        .map(
+          (entry) =>
+            `<div class="log-entry"><span class="log-time">[${formatTime(entry.ts)}]</span>${entry.text}</div>`
+        )
+        .join("");
+
+      updateMapMarker();
     }
 
-    renderMicroActions();
-
-    document.getElementById('chronicle-log').innerHTML = state.logs.map(item => `
-      <div class="log-item">
-        <span class="log-time">[${formatTime(item.ts)}]</span>${item.text}
-      </div>
-    `).join('');
-  }
-
-  render();
-  setInterval(render, 1000);
-</script>
+    simulateProgress();
+    renderAll();
+    window.setInterval(() => {
+      simulateProgress();
+      renderAll();
+    }, 5000);
+  </script>
 </body>
 </html>
