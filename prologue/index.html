@@ -2,822 +2,1552 @@
 <html lang="ru">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>1239–1240: Новгородский пролог — RTS 1:1</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#141820" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <link rel="icon" href="../favicon.ico" sizes="any" />
+  <link rel="icon" type="image/png" sizes="32x32" href="../icons/favicon-32x32.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="../icons/apple-touch-icon.png" />
+  <title>1239–1240: Новгородский пролог и Бросок на Неву — RTS 1:1</title>
   <style>
-    /* Основные цветовые переменные и стили оформления пролога */
     :root {
-      --bg-app: #12161f;
-      --bg-card: #181e2a;
-      --bg-elevated: #202838;
-      --text-main: #edf2f7;
-      --text-muted: #9aa7bc;
-      --accent-gold: #d8a657;
-      --accent-gold-bg: rgba(216, 166, 87, 0.14);
-      --accent-cyan: #58b4e6;
-      --accent-green: #58c78a;
-      --accent-amber: #f0ad4e;
-      --accent-red: #e06c75;
-      --border: rgba(255, 255, 255, 0.1);
-      --radius-lg: 16px;
-      --radius-md: 12px;
-      --radius-sm: 8px;
+      --bg-primary: #141820;
+      --bg-card: #1d232e;
+      --bg-card-alt: #252d3b;
+      --border: #343f52;
+      --text-main: #ece6d8;
+      --text-muted: #9da6b5;
+      --accent-gold: #d4a34b;
+      --accent-red: #c84b31;
+      --accent-green: #4e9a67;
+      --accent-blue: #4a89dc;
+      --sky-glow: rgba(212, 163, 75, 0.08);
+    }
+
+    body.phase-day {
+      --bg-primary: #1c222b;
+      --bg-card: #242c38;
+      --bg-card-alt: #2d3746;
+      --sky-glow: rgba(235, 198, 115, 0.14);
     }
 
     body.phase-dusk {
-      --bg-app: #171622;
-      --bg-card: #201e2f;
-      --bg-elevated: #29263c;
+      --bg-primary: #191824;
+      --bg-card: #232132;
+      --bg-card-alt: #2d2a40;
+      --sky-glow: rgba(200, 92, 65, 0.16);
     }
 
     body.phase-night {
-      --bg-app: #0c1018;
-      --bg-card: #131924;
-      --bg-elevated: #1a2230;
+      --bg-primary: #0d1017;
+      --bg-card: #141923;
+      --bg-card-alt: #1b2230;
+      --sky-glow: rgba(74, 137, 220, 0.12);
     }
 
     * {
       box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Georgia, serif;
     }
 
     body {
-      margin: 0;
-      min-height: 100vh;
-      font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
-      background: var(--bg-app);
+      background: radial-gradient(circle at top, var(--sky-glow), transparent 60%), var(--bg-primary);
       color: var(--text-main);
-      line-height: 1.5;
-      transition: background 0.3s ease, color 0.3s ease;
+      min-height: 100vh;
+      padding-bottom: 92px;
+      transition: background 0.5s ease;
     }
 
-    .topbar {
+    header {
       position: sticky;
       top: 0;
       z-index: 20;
-      background: rgba(18, 22, 31, 0.9);
+      background: rgba(16, 20, 28, 0.94);
       backdrop-filter: blur(10px);
       border-bottom: 1px solid var(--border);
-      padding: 12px 18px;
+      padding: 12px 16px;
     }
 
-    .topbar-inner {
-      max-width: 1180px;
+    .top-bar {
+      max-width: 940px;
       margin: 0 auto;
       display: flex;
-      flex-wrap: wrap;
-      align-items: center;
       justify-content: space-between;
-      gap: 12px;
-    }
-
-    .brand-group {
-      display: flex;
       align-items: center;
-      gap: 12px;
+      gap: 10px;
       flex-wrap: wrap;
     }
 
-    .back-link {
+    .title-block h1 {
+      font-size: 1.05rem;
+      letter-spacing: 0.03em;
       color: var(--accent-gold);
-      text-decoration: none;
-      font-weight: 600;
-      font-size: 14px;
-      padding: 6px 10px;
-      border-radius: var(--radius-sm);
-      border: 1px solid rgba(216, 166, 87, 0.35);
-      background: var(--accent-gold-bg);
     }
 
-    h1 {
-      margin: 0;
-      font-size: clamp(17px, 2.5vw, 22px);
-      line-height: 1.25;
-    }
-
-    .sub {
-      font-size: 12.5px;
+    .title-block .sub {
+      font-size: 0.78rem;
       color: var(--text-muted);
+      margin-top: 2px;
     }
 
     .clock-pill {
-      display: inline-flex;
+      display: flex;
       align-items: center;
       gap: 8px;
-      background: var(--bg-elevated);
+      background: var(--bg-card);
       border: 1px solid var(--border);
-      padding: 6px 12px;
       border-radius: 999px;
-      font-size: 13px;
-      font-weight: 600;
+      padding: 6px 12px;
+      font-size: 0.82rem;
     }
 
-    .layout {
-      max-width: 1180px;
-      margin: 18px auto 40px;
-      padding: 0 18px;
+    .container {
+      max-width: 940px;
+      margin: 0 auto;
+      padding: 16px;
       display: grid;
-      grid-template-columns: 1.3fr 1fr;
-      gap: 18px;
-    }
-
-    @media (max-width: 920px) {
-      .layout {
-        grid-template-columns: 1fr;
-      }
+      gap: 16px;
     }
 
     .card {
       background: var(--bg-card);
       border: 1px solid var(--border);
-      border-radius: var(--radius-lg);
-      padding: 18px;
-      margin-bottom: 16px;
+      border-radius: 14px;
+      padding: 16px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
     }
 
     .card-header {
       display: flex;
-      flex-wrap: wrap;
-      align-items: center;
       justify-content: space-between;
-      gap: 8px;
+      align-items: center;
       margin-bottom: 12px;
+      gap: 8px;
+      flex-wrap: wrap;
     }
 
     .card-title {
-      margin: 0;
-      font-size: 16px;
+      font-size: 0.95rem;
       font-weight: 700;
+      color: var(--accent-gold);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
     }
 
     .badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      font-size: 12px;
-      font-weight: 600;
-      padding: 4px 10px;
+      font-size: 0.74rem;
+      padding: 3px 9px;
       border-radius: 999px;
-      background: var(--bg-elevated);
+      background: var(--bg-card-alt);
       border: 1px solid var(--border);
-      color: var(--text-main);
+      color: var(--text-muted);
     }
 
-    .badge-gold {
-      background: var(--accent-gold-bg);
-      border-color: rgba(216, 166, 87, 0.4);
-      color: var(--accent-gold);
+    .badge.alert {
+      border-color: var(--accent-red);
+      color: #ff9d8a;
+      background: rgba(200, 75, 49, 0.16);
     }
 
-    .badge-green {
-      background: rgba(88, 199, 138, 0.14);
-      border-color: rgba(88, 199, 138, 0.35);
-      color: var(--accent-green);
-    }
-
-    .badge-amber {
-      background: rgba(240, 173, 78, 0.15);
-      border-color: rgba(240, 173, 78, 0.4);
-      color: var(--accent-amber);
-    }
-
-    .map-box {
-      background: var(--bg-elevated);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-md);
-      padding: 10px;
-    }
-
-    .map-box svg {
-      width: 100%;
-      height: auto;
-      display: block;
-      border-radius: var(--radius-sm);
-      background: #101622;
+    .badge.ok {
+      border-color: var(--accent-green);
+      color: #a6e3ba;
+      background: rgba(78, 154, 103, 0.16);
     }
 
     .stats-grid {
       display: grid;
-      grid-template-columns: repeat(2, 1fr);
+      grid-template-columns: repeat(4, 1fr);
       gap: 10px;
-      margin-bottom: 14px;
+    }
+
+    @media (max-width: 640px) {
+      .stats-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
     }
 
     .stat-box {
-      background: var(--bg-elevated);
+      background: var(--bg-card-alt);
       border: 1px solid var(--border);
-      border-radius: var(--radius-md);
-      padding: 10px 12px;
+      border-radius: 10px;
+      padding: 10px;
     }
 
     .stat-label {
-      font-size: 12px;
+      font-size: 0.74rem;
       color: var(--text-muted);
     }
 
     .stat-val {
-      font-size: 18px;
+      font-size: 1.02rem;
       font-weight: 700;
-      margin-top: 2px;
+      margin-top: 4px;
     }
 
-    .progress-wrap {
-      margin-bottom: 14px;
-    }
-
-    .progress-bar {
-      height: 10px;
-      border-radius: 999px;
-      background: var(--bg-elevated);
-      overflow: hidden;
-      border: 1px solid var(--border);
+    .bar-bg {
+      height: 5px;
+      background: rgba(255,255,255,0.08);
+      border-radius: 4px;
       margin-top: 6px;
+      overflow: hidden;
     }
 
-    .progress-fill {
+    .bar-fill {
       height: 100%;
-      width: 0%;
-      background: linear-gradient(90deg, var(--accent-gold), var(--accent-green));
-      transition: width 0.25s ease;
+      background: var(--accent-gold);
+      transition: width 0.4s ease;
     }
 
-    .schedule-note {
-      background: rgba(88, 180, 230, 0.1);
-      border: 1px solid rgba(88, 180, 230, 0.3);
-      border-radius: var(--radius-md);
-      padding: 10px 12px;
-      font-size: 13px;
-      margin-bottom: 14px;
+    .map-wrap {
+      background: #11161f;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px;
+      position: relative;
+      overflow: hidden;
     }
 
-    .controls-group {
-      margin-bottom: 14px;
-    }
-
-    .group-label {
-      font-size: 12px;
-      font-weight: 700;
-      color: var(--text-muted);
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
-      margin-bottom: 8px;
+    svg#campaign-map {
+      width: 100%;
+      height: auto;
       display: block;
     }
 
-    .btn-row {
+    .map-footer {
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+      font-size: 0.83rem;
+      color: var(--text-muted);
+    }
+
+    .pace-row {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
       gap: 8px;
+      margin-top: 10px;
     }
 
-    @media (max-width: 520px) {
-      .btn-row {
-        grid-template-columns: 1fr;
-      }
-    }
-
-    button.action-btn {
-      background: var(--bg-elevated);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-sm);
-      color: var(--text-main);
-      padding: 9px 10px;
-      font-size: 13px;
-      font-weight: 600;
+    button {
       cursor: pointer;
-      transition: border-color 0.15s ease, background 0.15s ease;
+      border: 1px solid var(--border);
+      background: var(--bg-card-alt);
+      color: var(--text-main);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 0.85rem;
+      transition: all 0.2s ease;
     }
 
-    button.action-btn:hover {
-      border-color: rgba(216, 166, 87, 0.5);
-    }
-
-    button.action-btn.active {
-      background: var(--accent-gold-bg);
+    button:hover:not(:disabled) {
       border-color: var(--accent-gold);
-      color: var(--accent-gold);
+      transform: translateY(-1px);
     }
 
-    .next-stage-box {
-      background: linear-gradient(135deg, rgba(216, 166, 87, 0.18), rgba(88, 199, 138, 0.14));
-      border: 1px solid rgba(216, 166, 87, 0.45);
-      border-radius: var(--radius-md);
+    button:disabled {
+      opacity: 0.42;
+      cursor: not-allowed;
+    }
+
+    button.active {
+      border-color: var(--accent-gold);
+      background: rgba(212, 163, 75, 0.18);
+      color: #ffe2a8;
+      font-weight: 600;
+    }
+
+    .event-card {
+      background: var(--bg-card-alt);
+      border-left: 4px solid var(--accent-gold);
+      border-radius: 10px;
       padding: 14px;
-      margin-top: 12px;
+      margin-bottom: 12px;
     }
 
-    .next-stage-link {
-      display: inline-block;
-      margin-top: 8px;
-      text-decoration: none;
-      background: var(--accent-gold);
-      color: #141820;
-      font-weight: 700;
-      font-size: 13.5px;
-      padding: 8px 14px;
-      border-radius: var(--radius-sm);
+    .event-card.urgent {
+      border-left-color: var(--accent-red);
     }
 
-    .log-box {
-      max-height: 250px;
-      overflow-y: auto;
+    .event-card h3 {
+      font-size: 0.96rem;
+      margin-bottom: 6px;
+    }
+
+    .event-card p {
+      font-size: 0.86rem;
+      line-height: 1.45;
+      color: #d6d0c4;
+      margin-bottom: 12px;
+    }
+
+    .choices {
+      display: grid;
+      gap: 8px;
+    }
+
+    .choice-btn {
+      text-align: left;
+      padding: 10px 12px;
+      background: rgba(20, 24, 32, 0.65);
+    }
+
+    .choice-btn small {
+      display: block;
+      color: var(--text-muted);
+      font-size: 0.76rem;
+      margin-top: 3px;
+    }
+
+    .actions-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 10px;
+    }
+
+    .action-tile {
+      background: var(--bg-card-alt);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
       display: flex;
       flex-direction: column;
-      gap: 8px;
-      font-size: 13px;
+      justify-content: space-between;
+      gap: 10px;
     }
 
-    .log-entry {
-      background: var(--bg-elevated);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-sm);
+    .action-tile h4 {
+      font-size: 0.9rem;
+      color: var(--text-main);
+    }
+
+    .action-tile p {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      line-height: 1.38;
+      margin-top: 4px;
+    }
+
+    .log-list {
+      display: grid;
+      gap: 8px;
+      max-height: 270px;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+
+    .log-item {
+      font-size: 0.82rem;
+      line-height: 1.4;
       padding: 8px 10px;
+      border-radius: 8px;
+      background: rgba(0, 0, 0, 0.22);
+      border: 1px solid rgba(255, 255, 255, 0.05);
     }
 
     .log-time {
       color: var(--accent-gold);
-      font-weight: 700;
+      font-weight: 600;
       margin-right: 6px;
     }
 
     .debug-bar {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 8px;
-      margin-top: 10px;
-      padding-top: 10px;
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 30;
+      background: rgba(13, 16, 23, 0.96);
       border-top: 1px solid var(--border);
-      font-size: 12.5px;
+      padding: 8px 12px;
+    }
+
+    .debug-inner {
+      max-width: 940px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .debug-label {
+      font-size: 0.75rem;
       color: var(--text-muted);
+    }
+
+    .debug-btns {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .debug-btns button {
+      padding: 5px 9px;
+      font-size: 0.75rem;
+      border-radius: 7px;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(8, 10, 15, 0.82);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-box {
+      background: var(--bg-card);
+      border: 1px solid var(--accent-gold);
+      border-radius: 14px;
+      max-width: 540px;
+      width: 100%;
+      padding: 18px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
+    }
+
+    .modal-box h3 {
+      color: var(--accent-gold);
+      margin-bottom: 8px;
+    }
+
+    .modal-box p {
+      font-size: 0.88rem;
+      line-height: 1.5;
+      color: #e4ded2;
+      margin-bottom: 14px;
     }
   </style>
 </head>
-<body>
-  <header class="topbar">
-    <div class="topbar-inner">
-      <div class="brand-group">
-        <a class="back-link" href="../index.html">← На портал</a>
-        <div>
-          <h1>1239–1240: Новгородский пролог</h1>
-          <div class="sub" id="header-sub">Реальный календарь 1:1 · Синхронизировано с системными часами</div>
-        </div>
+<body class="phase-day">
+
+<header>
+  <div class="top-bar">
+    <div class="title-block">
+      <h1 id="header-title">НОВГОРОДСКИЙ ПРОЛОГ (1239–1240)</h1>
+      <div class="sub" id="header-sub">Реальный календарь 1:1 · Синхронизировано с системными часами</div>
+    </div>
+    <div class="clock-pill">
+      <span id="phase-icon">☀️</span>
+      <span id="hist-date-display">-- --- 1239</span>
+      <span>·</span>
+      <span id="game-clock">--:--</span>
+      <span id="phase-name" class="badge">День</span>
+    </div>
+  </div>
+</header>
+
+<main class="container">
+
+  <!-- Состояние княжества / дружины -->
+  <section class="card">
+    <div class="card-header">
+      <span class="card-title" id="stats-card-title">Стол Великого Новгорода и Дружина</span>
+      <span id="stage-badge" class="badge ok">Пролог: управление и подготовка</span>
+    </div>
+    <div class="stats-grid">
+      <div class="stat-box">
+        <div class="stat-label">Боеготовая дружина</div>
+        <div class="stat-val" id="stat-troops">360 воинов</div>
+        <div class="bar-bg"><div class="bar-fill" id="bar-troops" style="width: 65%"></div></div>
       </div>
-      <div class="clock-pill">
-        <span id="phase-icon">☀️</span>
-        <span id="hist-clock-text">--:-- • День</span>
+      <div class="stat-box">
+        <div class="stat-label">Согласие с Вече / Боярами</div>
+        <div class="stat-val" id="stat-veche">65%</div>
+        <div class="bar-bg"><div class="bar-fill" id="bar-veche" style="width: 65%; background: var(--accent-blue);"></div></div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-label">Казна и припасы</div>
+        <div class="stat-val" id="stat-treasury">70%</div>
+        <div class="bar-bg"><div class="bar-fill" id="bar-treasury" style="width: 70%; background: var(--accent-green);"></div></div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-label" id="stat4-label">Скрытность / Готовность</div>
+        <div class="stat-val" id="stat4-val">80%</div>
+        <div class="bar-bg"><div class="bar-fill" id="bar-stat4" style="width: 80%; background: var(--accent-gold);"></div></div>
       </div>
     </div>
-  </header>
+  </section>
 
-  <main class="layout">
-    <section aria-label="Карта Новгородской земли и похода">
-      <div class="card">
-        <div class="card-header">
-          <h2 class="card-title">Новгородская земля и выход к Невскому рубежу</h2>
-          <span class="badge badge-gold" id="season-badge">Лето 1240</span>
-        </div>
+  <!-- Карта: Новгородская земля (Пролог) / Маршрут на Неву (Лето 1240) -->
+  <section class="card">
+    <div class="card-header">
+      <span class="card-title" id="map-card-title">Новгородская земля и северные рубежи</span>
+      <span id="eta-badge" class="badge">Князь в Новгороде</span>
+    </div>
 
-        <div class="map-box">
-          <svg viewBox="0 0 760 240" role="img" aria-label="Схема пути от Великого Новгорода через Ладогу к устью Ижоры">
-            <line x1="60" y1="182" x2="235" y2="130" stroke="#58b4e6" stroke-width="4" stroke-dasharray="7 5" />
-            <line x1="235" y1="130" x2="385" y2="102" stroke="#58b4e6" stroke-width="4" stroke-dasharray="7 5" />
-            <line x1="385" y1="102" x2="515" y2="86" stroke="#d8a657" stroke-width="4" stroke-dasharray="7 5" />
-            <line x1="515" y1="86" x2="695" y2="56" stroke="#58c78a" stroke-width="5" />
+    <div class="map-wrap">
+      <svg id="campaign-map" viewBox="0 0 760 220">
+        <!-- Реки и водоемы -->
+        <path d="M 55 185 Q 150 155, 235 130 T 430 95 Q 540 95, 705 55" fill="none" stroke="#243b55" stroke-width="18" stroke-linecap="round" />
+        <ellipse cx="445" cy="92" rx="68" ry="34" fill="#1d334a" stroke="#2d4c6e" stroke-width="2" />
+        <text x="445" y="138" fill="#6b8eb3" font-size="11" text-anchor="middle">Ладожское озеро</text>
+        <text x="165" y="172" fill="#6b8eb3" font-size="11" text-anchor="middle">р. Волхов</text>
+        <text x="595" y="64" fill="#6b8eb3" font-size="11" text-anchor="middle">р. Нева</text>
 
-            <circle cx="60" cy="182" r="7" fill="#edf2f7" />
-            <text x="52" y="206" fill="#cbd5e1" font-size="12" font-weight="600">Новгород</text>
+        <!-- Маршрутная линия -->
+        <path id="route-bg" d="M 60 182 L 235 130 L 385 102 L 515 86 L 695 56" fill="none" stroke="#4d5a70" stroke-width="3" stroke-dasharray="6 6" />
+        <path id="route-progress" d="M 60 182 L 235 130 L 385 102 L 515 86 L 695 56" fill="none" stroke="#d4a34b" stroke-width="4" stroke-dasharray="660" stroke-dashoffset="660" />
 
-            <circle cx="235" cy="130" r="6" fill="#58b4e6" />
-            <text x="210" y="152" fill="#9aa7bc" font-size="11">Грузино</text>
+        <!-- Узлы -->
+        <g>
+          <circle cx="60" cy="182" r="7" fill="#d4a34b" />
+          <text x="60" y="205" fill="#ece6d8" font-size="12" text-anchor="middle">Новгород</text>
+        </g>
+        <g>
+          <circle cx="235" cy="130" r="6" fill="#8e9aaf" />
+          <text x="235" y="114" fill="#cfd6e3" font-size="11" text-anchor="middle">Грузино / Пороги</text>
+        </g>
+        <g>
+          <circle cx="385" cy="102" r="7" fill="#8e9aaf" />
+          <text x="385" y="84" fill="#ece6d8" font-size="12" text-anchor="middle">Старая Ладога</text>
+        </g>
+        <g>
+          <circle cx="515" cy="86" r="6" fill="#8e9aaf" />
+          <text x="515" y="112" fill="#cfd6e3" font-size="11" text-anchor="middle">Орешек</text>
+        </g>
+        <g id="target-node">
+          <circle cx="695" cy="56" r="8" fill="#4d5a70" id="target-circle" />
+          <text x="688" y="38" fill="#9da6b5" font-size="12" font-weight="bold" text-anchor="middle" id="target-label">Устье Ижоры</text>
+        </g>
 
-            <circle cx="385" cy="102" r="6" fill="#58b4e6" />
-            <text x="352" y="124" fill="#9aa7bc" font-size="11">Старая Ладога</text>
+        <!-- Маркер князя/отряда -->
+        <g id="army-marker" transform="translate(60, 182)">
+          <circle r="13" fill="rgba(212, 163, 75, 0.25)" />
+          <circle r="7" fill="#ffe2a8" stroke="#141820" stroke-width="2" />
+        </g>
+      </svg>
 
-            <circle cx="515" cy="86" r="6" fill="#d8a657" />
-            <text x="480" y="108" fill="#9aa7bc" font-size="11">Исток Невы</text>
-
-            <circle cx="695" cy="56" r="8" fill="#e06c75" />
-            <text x="635" y="42" fill="#edf2f7" font-size="12" font-weight="700">Устье Ижоры</text>
-
-            <g id="prologue-marker" transform="translate(60, 182)">
-              <circle r="12" fill="rgba(216, 166, 87, 0.25)" />
-              <circle r="6.5" fill="#d8a657" stroke="#12161f" stroke-width="2" />
-            </g>
-          </svg>
-        </div>
-
-        <div class="schedule-note" style="margin-top: 12px;">
-          <strong>Суточный режим похода:</strong> отряд идёт днём и в сумерках, а ночью по умолчанию встаёт на плановую стоянку для отдыха и караулов — если не отдан ночной приказ «Форсированно» или «Скрытно».
-        </div>
+      <div class="map-footer">
+        <span id="location-label">Позиция: Великий Новгород (Княжий двор / Городище)</span>
+        <span id="distance-label">Статус: Стоянка / Управление землёй</span>
       </div>
-    </section>
+    </div>
 
-    <section aria-label="Состояние отряда и приказы">
-      <div class="card">
-        <div class="card-header">
-          <h2 class="card-title">Положение дел и суточный ритм</h2>
-          <span class="badge" id="camp-status-badge">На стоянке</span>
-        </div>
-
-        <div class="stats-grid">
-          <div class="stat-box">
-            <div class="stat-label">Пройдено до рубежа</div>
-            <div class="stat-val" id="dist-val">0 / 210 вёрст</div>
-          </div>
-          <div class="stat-box">
-            <div class="stat-label">Фураж и припасы</div>
-            <div class="stat-val" id="supply-val">100%</div>
-          </div>
-          <div class="stat-box">
-            <div class="stat-label">Боевой дух</div>
-            <div class="stat-val" id="morale-val">82%</div>
-          </div>
-          <div class="stat-box">
-            <div class="stat-label">Усталость</div>
-            <div class="stat-val" id="fatigue-val">10%</div>
-          </div>
-        </div>
-
-        <div class="progress-wrap">
-          <div style="display:flex; justify-content:space-between; font-size:13px;">
-            <span>Ход пролога к Невскому рубежу</span>
-            <strong id="pct-val">0%</strong>
-          </div>
-          <div class="progress-bar">
-            <div class="progress-fill" id="pct-fill"></div>
-          </div>
-        </div>
-
-        <div class="controls-group">
-          <span class="group-label">Темп / Ночной приказ</span>
-          <div class="btn-row">
-            <button type="button" class="action-btn" id="pace-stealth" onclick="setPace('stealth')">
-              🌲 Скрытно<br><small style="color:var(--text-muted)">Тихий ночной ход</small>
-            </button>
-            <button type="button" class="action-btn active" id="pace-normal" onclick="setPace('normal')">
-              🐎 Походный строй<br><small style="color:var(--text-muted)">День — ход, ночь — стоянка</small>
-            </button>
-            <button type="button" class="action-btn" id="pace-forced" onclick="setPace('forced')">
-              ⚡ Форсированно<br><small style="color:var(--text-muted)">Ночной марш · +Усталость</small>
-            </button>
-          </div>
-        </div>
-
-        <div class="controls-group">
-          <span class="group-label">Стоянка и дела отряда</span>
-          <div class="btn-row">
-            <button type="button" class="action-btn" id="camp-btn" onclick="toggleCamp()">
-              🏕 Стоянка / В путь
-            </button>
-            <button type="button" class="action-btn" onclick="runScoutCheck()">
-              🔭 Дозор и разъезды
-            </button>
-            <button type="button" class="action-btn" onclick="runCouncilCheck()">
-              📜 Вести из Новгорода
-            </button>
-          </div>
-        </div>
-
-        <div id="transition-box" class="next-stage-box" style="display:none;">
-          <strong>Готовность к летнему броску на Неву</strong>
-          <p style="margin:4px 0 0; font-size:13px;">
-            Разведывательные донесения подтвердили подход шведских судов к устью Ижоры. Можно перейти к основному сценарию похода.
-          </p>
-          <a class="next-stage-link" href="../neva-march/index.html">Перейти в «Сразу на Неву» →</a>
-        </div>
-
-        <div class="debug-bar">
-          <span>⏱ Проверка ритма 1:1:</span>
-          <button type="button" class="action-btn" onclick="advanceHours(1)">+1 час</button>
-          <button type="button" class="action-btn" onclick="advanceHours(6)">+6 часов</button>
-          <button type="button" class="action-btn" onclick="cycleTimePhase()">Сменить время суток</button>
-          <button type="button" class="action-btn" onclick="resetPrologue()">Сброс</button>
-        </div>
+    <!-- Управление движением и привалом -->
+    <div id="movement-controls" style="margin-top: 12px;">
+      <div class="stat-label" id="movement-hint">Режим отряда:</div>
+      <div class="pace-row" id="pace-buttons">
+        <button id="pace-stealth" onclick="setPace('stealth')">🌲 Скрытный шаг<br><small style="color:var(--text-muted)">Тихо · +Скрытность</small></button>
+        <button id="pace-normal" class="active" onclick="setPace('normal')">🐎 Походный строй<br><small style="color:var(--text-muted)">Базовый марш</small></button>
+        <button id="pace-forced" onclick="setPace('forced')">⚡ Форсированный марш<br><small style="color:var(--text-muted)">Быстро · +Усталость</small></button>
       </div>
+      <div style="margin-top: 8px; display: flex; gap: 8px; flex-wrap: wrap;" id="camp-toggle-row"></div>
+    </div>
+  </section>
 
-      <div class="card">
-        <div class="card-header">
-          <h2 class="card-title">Летописный дневник пролога</h2>
-          <span class="badge" id="patrol-badge">Суточный режим</span>
-        </div>
-        <div class="log-box" id="log-box"></div>
-      </div>
-    </section>
-  </main>
+  <!-- Активные карточки событий -->
+  <section class="card">
+    <div class="card-header">
+      <span class="card-title">Дела княжеские, вести и советы</span>
+      <span id="events-count" class="badge">Нет срочных дел</span>
+    </div>
+    <div id="events-container"></div>
+  </section>
 
-  <script>
-    // Регистрация легкого манифеста PWA для раздела пролога
-    (function registerPWA() {
-      try {
-        const manifest = {
-          name: "1239–1240: Новгородский пролог — RTS 1:1",
-          short_name: "Невский 1:1",
-          start_url: new URL("./", location.href).href,
-          display: "standalone",
-          background_color: "#141820",
-          theme_color: "#141820",
-          icons: [
-            { src: new URL("../icons/icon-192.png", location.href).href, sizes: "192x192", type: "image/png", purpose: "any maskable" },
-            { src: new URL("../icons/icon-512.png", location.href).href, sizes: "512x512", type: "image/png", purpose: "any maskable" }
+  <!-- Микро-включения: дела дня / дозоры / привал -->
+  <section class="card">
+    <div class="card-header">
+      <span class="card-title">Личное включение (5–10 минут)</span>
+      <span id="patrol-hint" class="badge">Зависит от позиции и времени суток</span>
+    </div>
+    <div class="actions-grid" id="micro-actions"></div>
+  </section>
+
+  <!-- Летопись -->
+  <section class="card">
+    <div class="card-header">
+      <span class="card-title">Новгородская летопись (1239–1240)</span>
+      <button onclick="resetCampaign()" style="padding: 4px 10px; font-size: 0.75rem;">Сбросить к текущей дате</button>
+    </div>
+    <div class="log-list" id="chronicle-log"></div>
+  </section>
+
+</main>
+
+<!-- Панель тестирования времени -->
+<div class="debug-bar">
+  <div class="debug-inner">
+    <span class="debug-label">⏱ Тест календаря 1:1:</span>
+    <div class="debug-btns">
+      <button onclick="advanceHours(6)">+6 часов</button>
+      <button onclick="advanceHours(24)">+1 день</button>
+      <button onclick="advanceDays(30)">+1 месяц</button>
+      <button onclick="jumpToJuly1240()">Перейти к 11 июля 1240 (Тревога на Неве)</button>
+    </div>
+  </div>
+</div>
+
+<!-- Модальное окно -->
+<div class="modal-backdrop" id="modal">
+  <div class="modal-box">
+    <h3 id="modal-title">Событие</h3>
+    <p id="modal-body"></p>
+    <div class="choices" id="modal-choices"></div>
+  </div>
+</div>
+
+<script>
+  // --- PWA Manifest & Service Worker ---
+  (function registerPWA() {
+    const manifest = {
+      name: "1239–1240: Новгородский пролог — RTS 1:1",
+      short_name: "Невский 1:1",
+      start_url: new URL("./", location.href).href,
+      display: "standalone",
+      background_color: "#141820",
+      theme_color: "#141820",
+      icons: [
+        { src: new URL('../icons/icon-192.png', location.href).href, sizes: "192x192", type: "image/png", purpose: "any maskable" },
+        { src: new URL('../icons/icon-512.png', location.href).href, sizes: "512x512", type: "image/png", purpose: "any maskable" }
+      ]
+    };
+    const manifestBlob = new Blob([JSON.stringify(manifest)], { type: 'application/json' });
+    const link = document.createElement('link');
+    link.rel = 'manifest';
+    link.href = URL.createObjectURL(manifestBlob);
+    document.head.appendChild(link);
+
+    if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+      const swCode = `
+        self.addEventListener('install', e => self.skipWaiting());
+        self.addEventListener('fetch', e => {
+          e.respondWith(fetch(e.request).catch(() => caches.match(e.request)));
+        });
+      `;
+      navigator.serviceWorker.register(URL.createObjectURL(new Blob([swCode], { type: 'application/javascript' }))).catch(() => {});
+    }
+  })();
+
+  // --- Календарная привязка: реальный месяц/день/час -> 1239 / 1240 гг. ---
+  // Если игрок запускает игру в сентябре-декабре -> исторический год 1239.
+  // Если игрок запускает игру в январе-августе -> исторический год 1240 (зима, весна, лето 1240!).
+  function computeInitialHistAnchor() {
+    const realNow = new Date();
+    const m = realNow.getMonth(); // 0..11
+    const histYear = (m >= 8) ? 1239 : 1240; // Сен-Дек -> 1239; Янв-Авг -> 1240
+    const histDate = new Date(
+      histYear,
+      m,
+      realNow.getDate(),
+      realNow.getHours(),
+      realNow.getMinutes(),
+      realNow.getSeconds()
+    );
+    return histDate.getTime();
+  }
+
+  const TOTAL_DISTANCE = 210;
+  const STORAGE_KEY = 'nevsky_prologue_1239_1240_v2';
+
+  const WAYPOINTS = [
+    { dist: 0,   x: 60,  y: 182, name: "Великий Новгород (Княжий двор)" },
+    { dist: 65,  x: 235, y: 130, name: "Грузино и Волховские пороги" },
+    { dist: 125, x: 385, y: 102, name: "Старая Ладога" },
+    { dist: 165, x: 515, y: 86,  name: "Исток Невы (Ореховый остров)" },
+    { dist: 210, x: 695, y: 56,  name: "Устье Ижоры — лагерь шведов" }
+  ];
+
+  const MONTHS_RU = [
+    "января", "февраля", "марта", "апреля", "мая", "июня",
+    "июля", "августа", "сентября", "октября", "ноября", "декабря"
+  ];
+
+  function createInitialState() {
+    const realNow = Date.now();
+    const histStart = computeInitialHistAnchor();
+    const d = new Date(histStart);
+    const seasonMsg = formatSeasonIntro(d);
+
+    return {
+      realStartedAt: realNow,
+      histAnchorAt: histStart, // Исторический timestamp на момент старта
+      virtualOffsetMs: 0,
+      lastSimHistAt: histStart,
+
+      // Режим: 'prologue' (управление в Новгороде 1239–июнь 1240) или 'march' (поход на Неву)
+      stage: isSummerCampaignWindow(d) ? 'march_alert' : 'prologue',
+      isCamped: true, // На стоянке / в городе или на привале (false = на марше!)
+      distance: 0,
+      pace: 'normal',
+
+      // Параметры княжества и дружины
+      troops: 360,
+      veche: 65,
+      treasury: 70,
+      stealth: 80,
+      fatigue: 10,
+
+      // Кулдауны (в историческом времени)
+      courtCooldownUntil: 0,
+      patrolCooldownUntil: 0,
+      campCooldownUntil: 0,
+
+      resolvedEvents: [],
+      battleFinished: false,
+      logs: [
+        { ts: histStart, text: seasonMsg }
+      ]
+    };
+  }
+
+  function isSummerCampaignWindow(d) {
+    // С 11 июля 1240 г. (или позже в 1240) сразу открывается тревога о высадке шведов
+    return d.getFullYear() > 1240 || (d.getFullYear() === 1240 && (d.getMonth() > 6 || (d.getMonth() === 6 && d.getDate() >= 11)));
+  }
+
+  function formatSeasonIntro(d) {
+    const y = d.getFullYear();
+    const m = d.getMonth();
+    const dateStr = `${d.getDate()} ${MONTHS_RU[m]} ${y} г.`;
+    if (y === 1239) {
+      return `${dateStr} — Зима в Великом Новгороде. Недавно заключён союз с Полоцком; впереди спокойные месяцы, чтобы укрепить дружину, наладить дела с вече и подготовить северные рубежи.`;
+    }
+    if (m <= 1) {
+      return `${dateStr} — Глухая зима 1240 года в Новгороде. Дороги заметены, торг идёт по санному пути. Хорошее время для смотра дружины, укрепления застав и переговоров с боярами.`;
+    }
+    if (m <= 4) {
+      return `${dateStr} — Весна 1240 года в Новгороде. Вскрывается Волхов, оживает торговля, а со стороны Финского залива всё чаще приходят слухи о движении шведских кораблей. Пора готовить войско к летней кампании.`;
+    }
+    if (m === 5 || (m === 6 && d.getDate() < 11)) {
+      return `${dateStr} — Разгар лета 1240 года. На северо-западном рубеже неспокойно: ижорские дозоры зорко стерегут вход в Неву.`;
+    }
+    return `${dateStr} — Срочный гонец от старейшины Пелгусия! Шведские шнеки вошли в Неву и встали лагерем у устья Ижоры.`;
+  }
+
+  let state = loadState();
+
+  function loadState() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) return JSON.parse(raw);
+    } catch (e) {}
+    return createInitialState();
+  }
+
+  function saveState() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    } catch (e) {}
+  }
+
+  // Текущее историческое время = старт + реальное прошедшее время + тестовый сдвиг
+  function getHistNow() {
+    const realElapsed = Date.now() - state.realStartedAt;
+    return state.histAnchorAt + realElapsed + state.virtualOffsetMs;
+  }
+
+  function formatHistDate(ts) {
+    const d = new Date(ts);
+    return `${d.getDate()} ${MONTHS_RU[d.getMonth()]} ${d.getFullYear()}`;
+  }
+
+  function formatTime(ts) {
+    const d = new Date(ts);
+    return d.toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' });
+  }
+
+  function getDayPhase(ts) {
+    const h = new Date(ts).getHours();
+    if (h >= 6 && h < 18) return { id: 'day', name: 'День', icon: '☀️' };
+    if (h >= 18 && h < 22) return { id: 'dusk', name: 'Сумерки', icon: '🌅' };
+    return { id: 'night', name: 'Ночь', icon: '🌙' };
+  }
+
+  function getSeasonName(ts) {
+    const m = new Date(ts).getMonth();
+    if (m === 11 || m <= 1) return 'Зима';
+    if (m >= 2 && m <= 4) return 'Весна';
+    if (m >= 5 && m <= 7) return 'Лето';
+    return 'Осень';
+  }
+
+  // --- Симуляция хода времени 1:1 ---
+  function simulateProgress() {
+    const now = getHistNow();
+    const dtHours = Math.max(0, (now - state.lastSimHistAt) / 3600000);
+    state.lastSimHistAt = now;
+    const d = new Date(now);
+
+    // Автопереход из пролога в летнюю тревогу при достижении 11 июля 1240 г.
+    if (state.stage === 'prologue' && isSummerCampaignWindow(d)) {
+      state.stage = 'march_alert';
+      addLog("⚡ ТРЕВОГА! Прискакал вестовой от Пелгусия: шведские корабли вошли в Неву! Зимне-весенняя подготовка завершена — пора созывать совет у Софии.");
+    }
+
+    // Если мы в походе и НЕ на привале (isCamped === false), отряд движется
+    if (state.stage === 'march_active' && !state.isCamped && state.distance < TOTAL_DISTANCE && dtHours > 0) {
+      const speedMap = { stealth: 2.1, normal: 2.9, forced: 3.9 };
+      const speed = speedMap[state.pace] || 2.9;
+      const prevDist = state.distance;
+      state.distance = Math.min(TOTAL_DISTANCE, state.distance + dtHours * speed);
+
+      if (state.pace === 'forced') {
+        state.fatigue = Math.min(100, state.fatigue + dtHours * 1.4);
+        state.stealth = Math.max(20, state.stealth - dtHours * 0.7);
+      } else if (state.pace === 'stealth') {
+        state.fatigue = Math.max(5, state.fatigue - dtHours * 0.3);
+        state.stealth = Math.min(100, state.stealth + dtHours * 0.4);
+      } else {
+        state.fatigue = Math.min(85, state.fatigue + dtHours * 0.35);
+      }
+
+      if (prevDist < 65 && state.distance >= 65) {
+        addLog("Дружина миновала Волховские пороги у Грузино.");
+      }
+      if (prevDist < 125 && state.distance >= 125) {
+        state.troops += 85;
+        state.isCamped = true; // Остановка в Старой Ладоге для соединения с ладожанами
+        addLog("Прибыли в Старую Ладогу! К войску присоединились 85 ладожан. Отряд встал лагерем перед выходом в озеро.");
+      }
+      if (prevDist < 165 && state.distance >= 165) {
+        addLog("Вышли из Ладожского озера в исток Невы. До лагеря шведов у Ижоры последний переход.");
+      }
+      if (state.distance >= TOTAL_DISTANCE) {
+        state.isCamped = true; // Скрытная стоянка в лесу перед устьем Ижоры
+        addLog("Дружина скрытно вышла к устью Ижоры и встала в лесной лощине перед броском на лагерь шведов!");
+      }
+    }
+
+    // На привале или в городе усталость постепенно спадает
+    if (state.isCamped && dtHours > 0 && state.fatigue > 5) {
+      state.fatigue = Math.max(5, state.fatigue - dtHours * 1.2);
+    }
+
+    saveState();
+  }
+
+  function addLog(text) {
+    state.logs.unshift({ ts: getHistNow(), text });
+    if (state.logs.length > 50) state.logs.pop();
+  }
+
+  // --- События Пролога (Зима/Весна) и Летнего похода ---
+  function getAvailableEvents() {
+    const events = [];
+    const now = getHistNow();
+    const d = new Date(now);
+    const y = d.getFullYear();
+    const m = d.getMonth();
+
+    // --- СОБЫТИЯ ПРОЛОГА (1239 — июнь 1240) ---
+    if (state.stage === 'prologue') {
+      if (!state.resolvedEvents.includes('prologue_intro_decree')) {
+        events.push({
+          id: 'prologue_intro_decree',
+          urgent: false,
+          title: `Первый указ князя (${getSeasonName(now)} ${y} г.)`,
+          text: 'Пока на северных рубежах тихо, бояре и посадник ждут от тебя первых распоряжений на сезон. На что сделать упор в ближайшие месяцы?',
+          choices: [
+            {
+              label: 'Укрепить младшую дружину и закупить конское снаряжение',
+              hint: '+60 воинов в строй · −12% казны',
+              effect: () => {
+                state.troops += 60;
+                state.treasury = Math.max(10, state.treasury - 12);
+                addLog("Князь велел пополнить дружину молодыми гриднями и обновить кольчуги и конскую сбрую.");
+              }
+            },
+            {
+              label: 'Договориться с купеческими сотнями о торговых пошлинах',
+              hint: '+15% казны · +10% согласия с Вече',
+              effect: () => {
+                state.treasury = Math.min(100, state.treasury + 15);
+                state.veche = Math.min(100, state.veche + 10);
+                addLog("На Ярославовом дворище заключён ряд с купцами: казна пополнена, бояре довольны.");
+              }
+            },
+            {
+              label: 'Усилить ижорские и ладожские дозоры на заливе',
+              hint: '+15% скрытности и разведки к будущей кампании · −8% казны',
+              effect: () => {
+                state.stealth = Math.min(100, state.stealth + 15);
+                state.treasury = Math.max(10, state.treasury - 8);
+                addLog("Старейшине ижорцев Пелгусию отправлено серебро и приказ день и ночь стеречь вход в Неву.");
+              }
+            }
           ]
-        };
-        const manifestBlob = new Blob([JSON.stringify(manifest)], { type: "application/json" });
-        const link = document.createElement("link");
-        link.rel = "manifest";
-        link.href = URL.createObjectURL(manifestBlob);
-        document.head.appendChild(link);
-      } catch (e) {}
-    })();
-
-    // Календарная привязка: реальный месяц/день/час -> 1239 / 1240 гг.
-    function computeInitialHistAnchor() {
-      const realNow = new Date();
-      const m = realNow.getMonth();
-      const histYear = m >= 8 ? 1239 : 1240;
-      const histDate = new Date(
-        histYear,
-        m,
-        realNow.getDate(),
-        realNow.getHours(),
-        realNow.getMinutes(),
-        realNow.getSeconds()
-      );
-      return histDate.getTime();
-    }
-
-    const TOTAL_DISTANCE = 210;
-    const STORAGE_KEY = "nevsky_prologue_1239_1240_v3_daily";
-
-    const WAYPOINTS = [
-      { dist: 0, x: 60, y: 182, name: "Великий Новгород" },
-      { dist: 65, x: 235, y: 130, name: "Грузино и пороги Волхова" },
-      { dist: 125, x: 385, y: 102, name: "Старая Ладога" },
-      { dist: 165, x: 515, y: 86, name: "Исток Невы" },
-      { dist: 210, x: 695, y: 56, name: "Устье Ижоры" }
-    ];
-
-    const MONTHS_RU = [
-      "января", "февраля", "марта", "апреля", "мая", "июня",
-      "июля", "августа", "сентября", "октября", "ноября", "декабря"
-    ];
-
-    function formatHistDate(ts) {
-      const d = new Date(ts);
-      const hh = String(d.getHours()).padStart(2, "0");
-      const mm = String(d.getMinutes()).padStart(2, "0");
-      return `${d.getDate()} ${MONTHS_RU[d.getMonth()]} ${d.getFullYear()} г., ${hh}:${mm}`;
-    }
-
-    function getPhaseInfo(ts) {
-      const hour = new Date(ts).getHours();
-      if (hour >= 22 || hour < 6) {
-        return { id: "night", name: "Ночь", icon: "🌙", isNight: true };
+        });
       }
-      if (hour >= 18) {
-        return { id: "dusk", name: "Сумерки", icon: "🌅", isNight: false };
+
+      // Зимнее событие (если зима 1239 или янв-фев 1240)
+      if ((y === 1239 || m <= 1) && !state.resolvedEvents.includes('winter_fortify')) {
+        events.push({
+          id: 'winter_fortify',
+          urgent: false,
+          title: 'Зимний санный путь и укрепление засек',
+          text: 'Морозы сковали болота и реки. Пока санный путь открыт, можно завезти лес и припасы в Ладогу либо провести зимние учения конницы на льду Ильменя.',
+          choices: [
+            {
+              label: 'Провести зимние учения дружины на льду Ильменя',
+              hint: '+45 опытных бойцов · +10% готовности',
+              effect: () => {
+                state.troops += 45;
+                state.stealth = Math.min(100, state.stealth + 10);
+                addLog("Дружина отработала быстрые конные перестроения на зимнем льду озера Ильмень.");
+              }
+            },
+            {
+              label: 'Заложить запас сухарей и фуража в Старой Ладоге',
+              hint: '+12% припасов · будущее подкрепление в Ладоге будет сильнее',
+              effect: () => {
+                state.treasury = Math.min(100, state.treasury + 12);
+                state.troops += 25;
+                addLog("Обозы с зерном и сеном отправлены по зимнику в Старую Ладогу.");
+              }
+            }
+          ]
+        });
       }
-      return { id: "day", name: "День", icon: "☀️", isNight: false };
+
+      // Весеннее событие (если март-май 1240)
+      if (y === 1240 && m >= 2 && m <= 4 && !state.resolvedEvents.includes('spring_thaw')) {
+        events.push({
+          id: 'spring_thaw',
+          urgent: false,
+          title: 'Весенний ледоход на Волхове и вести из-за моря',
+          text: 'Реки вскрылись ото льда. Из-за Балтики приходят тревожные вести: свеи и немцы собирают силы и строят планы на устье Невы. Посадник предлагает созвать вече.',
+          choices: [
+            {
+              label: 'Выступить на вече и заручиться поддержкой концов города',
+              hint: '+15% согласия с Вече · +50 охочих новгородцев',
+              effect: () => {
+                state.veche = Math.min(100, state.veche + 15);
+                state.troops += 50;
+                addLog("На вече у Святой Софии новгородцы пообещали выступить по первому зову князя.");
+              }
+            },
+            {
+              label: 'Тайно отправить лазутчиков к финским берегам',
+              hint: '+15% скрытности · −10% казны',
+              effect: () => {
+                state.stealth = Math.min(100, state.stealth + 15);
+                state.treasury = Math.max(10, state.treasury - 10);
+                addLog("Доверенные люди ушли на ладьях к заливу выведывать замыслы свеев.");
+              }
+            }
+          ]
+        });
+      }
+
+      // Если до июля ещё далеко, даём кнопку ручного перехода к летней кампании после разминки
+      if (state.resolvedEvents.length >= 1) {
+        events.push({
+          id: 'ready_for_summer_hint',
+          urgent: false,
+          title: 'Подготовка к летнему сезону идёт своим чередом',
+          text: 'Вы можете продолжать управлять Новгородом в реальном времени 1:1 (входя днём на совет или ночью на проверку караулов), а когда захотите — перемотать календарь к 11 июля 1240 г. кнопкой внизу экрана.',
+          choices: [
+            {
+              label: 'Перейти к 11 июля 1240 г. (Начать Невский поход)',
+              hint: 'Сохранит всю накопленную дружину, казну и разведку из пролога',
+              effect: () => jumpToJuly1240()
+            }
+          ]
+        });
+      }
     }
 
-    function createInitialState() {
-      const histStart = computeInitialHistAnchor();
-      return {
-        histAnchorAt: histStart,
-        virtualOffsetMs: 0,
-        lastSimHistAt: histStart,
-        distance: 0,
-        supply: 100,
-        morale: 82,
-        fatigue: 10,
-        pace: "normal",
-        isCamped: false,
-        logs: [
+    // --- СОБЫТИЯ ЛЕТНЕГО ПОХОДА (11–15 июля 1240) ---
+    if (state.stage === 'march_alert' && !state.resolvedEvents.includes('council_start')) {
+      events.push({
+        id: 'council_start',
+        urgent: true,
+        title: 'Военный совет у Святой Софии (11 июля 1240 г.)',
+        text: `Шведы вошли в Неву! Благодаря вашей зимне-весенней подготовке в строю уже ${state.troops} воинов, согласие с вече: ${state.veche}%. Выступаем немедленно?`,
+        choices: [
           {
-            ts: histStart,
-            text: "Начало пролога в Новгородской земле. По умолчанию колонна движется днём, а ночью встаёт на плановую стоянку — если не задан ночной приказ."
+            label: 'Выступить немедленно налегке («Не в силе Бог, а в правде!»)',
+            hint: 'Отряд снимается со стоянки и выходит на марш прямо сейчас',
+            effect: () => {
+              state.stage = 'march_active';
+              state.isCamped = false; // Вышли на марш!
+              state.stealth = Math.min(100, state.stealth + 10);
+              addLog("Дружина снялась со стоянки в Новгороде и выступила форсированным ходом вдоль Волхова к Неве!");
+            }
+          },
+          {
+            label: 'Взять из казны серебро на добор охотников перед выходом',
+            hint: '+80 воинов за счёт казны (−20% казны) и выход на марш',
+            effect: () => {
+              const bonus = state.treasury >= 20 ? 80 : 35;
+              state.troops += bonus;
+              state.treasury = Math.max(0, state.treasury - 20);
+              state.stage = 'march_active';
+              state.isCamped = false; // Вышли на марш!
+              addLog(`На княжеское серебро собрано ещё ${bonus} конных охотников. Войско выступило из Новгорода!`);
+            }
           }
         ]
-      };
-    }
-
-    let state = loadState();
-
-    function loadState() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (raw) {
-          return Object.assign(createInitialState(), JSON.parse(raw));
-        }
-      } catch (e) {}
-      return createInitialState();
-    }
-
-    function saveState() {
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-      } catch (e) {}
-    }
-
-    function getCurrentHistTime() {
-      return state.histAnchorAt + state.virtualOffsetMs;
-    }
-
-    function addLog(text, ts = getCurrentHistTime()) {
-      state.logs.unshift({ ts, text });
-      if (state.logs.length > 60) {
-        state.logs.length = 60;
-      }
-    }
-
-    function setPace(pace) {
-      if (!["stealth", "normal", "forced"].includes(pace)) return;
-      state.pace = pace;
-      state.isCamped = false;
-      const phase = getPhaseInfo(getCurrentHistTime());
-      if (pace === "forced") {
-        addLog(
-          phase.isNight
-            ? "Отдан ночной приказ «Форсированно»: отряд выступает ночью ради темпа, растёт усталость."
-            : "Установлен темп «Форсированно»: ускоренное движение днём."
-        );
-      } else if (pace === "stealth") {
-        addLog(
-          phase.isNight
-            ? "Отдан ночной приказ «Скрытно»: тихий переход в ночное время."
-            : "Установлен темп «Скрытно»: осторожное движение по маршруту."
-        );
-      } else {
-        addLog("Установлен «Походный строй»: движение днём и в сумерках, плановая стоянка ночью.");
-      }
-      saveState();
-      render();
-    }
-
-    function toggleCamp() {
-      state.isCamped = !state.isCamped;
-      addLog(
-        state.isCamped
-          ? "Отряд встал на стоянку: люди и кони отдыхают, выставлен караул."
-          : "Отряд снялся со стоянки и следует суточному графику."
-      );
-      saveState();
-      render();
-    }
-
-    function runScoutCheck() {
-      const phase = getPhaseInfo(getCurrentHistTime());
-      addLog(
-        phase.isNight
-          ? "Ночные разъезды проверили ближние тропы и переправы; тревожных знаков не замечено."
-          : "Дневной дозор осмотрел речной путь и подходы к следующему рубежу."
-      );
-      saveState();
-      render();
-    }
-
-    function runCouncilCheck() {
-      addLog("Прибыли вести из Новгорода: вече обсуждает рубежные дела, снабжение и связь с Ладогой.");
-      saveState();
-      render();
-    }
-
-    // Симулирует продвижение по маршруту: ночью по умолчанию плановая стоянка,
-    // движение ночью идёт только при приказах "forced" или "stealth".
-    function simulateStep() {
-      const nowHist = getCurrentHistTime();
-      const dtHours = Math.max(0, (nowHist - state.lastSimHistAt) / 3600000);
-      state.lastSimHistAt = nowHist;
-
-      if (dtHours > 0) {
-        const phase = getPhaseInfo(nowHist);
-        const canMoveAtNight = !phase.isNight || state.pace === "forced" || state.pace === "stealth";
-        if (!state.isCamped && canMoveAtNight && state.distance < TOTAL_DISTANCE) {
-          const baseSpeed = state.pace === "forced" ? 3.8 : state.pace === "stealth" ? 2.1 : 2.8;
-          state.distance = Math.min(TOTAL_DISTANCE, state.distance + dtHours * baseSpeed);
-          state.supply = Math.max(15, state.supply - dtHours * 0.45);
-          state.fatigue =
-            state.pace === "forced"
-              ? Math.min(100, state.fatigue + dtHours * (phase.isNight ? 1.8 : 1.3))
-              : state.pace === "stealth"
-              ? Math.max(5, state.fatigue - dtHours * 0.2)
-              : Math.min(85, state.fatigue + dtHours * 0.35);
-        } else {
-          state.fatigue = Math.max(0, state.fatigue - dtHours * (phase.isNight ? 2.0 : 1.3));
-        }
-      }
-
-      saveState();
-    }
-
-    function advanceHours(hours) {
-      state.virtualOffsetMs += hours * 3600000;
-      simulateStep();
-      render();
-    }
-
-    function cycleTimePhase() {
-      const phase = getPhaseInfo(getCurrentHistTime());
-      const targetHour = phase.id === "day" ? 19 : phase.id === "dusk" ? 23 : 9;
-      const cur = new Date(getCurrentHistTime());
-      const next = new Date(cur.getTime());
-      next.setHours(targetHour, 15, 0, 0);
-      if (next.getTime() <= cur.getTime()) {
-        next.setDate(next.getDate() + 1);
-      }
-      state.virtualOffsetMs += next.getTime() - cur.getTime();
-      simulateStep();
-      render();
-    }
-
-    function resetPrologue() {
-      localStorage.removeItem(STORAGE_KEY);
-      state = createInitialState();
-      render();
-    }
-
-    function updateMarkerPosition() {
-      const marker = document.getElementById("prologue-marker");
-      if (!marker) return;
-      const d = Math.max(0, Math.min(TOTAL_DISTANCE, state.distance));
-      let a = WAYPOINTS[0];
-      let b = WAYPOINTS[WAYPOINTS.length - 1];
-      for (let i = 0; i < WAYPOINTS.length - 1; i++) {
-        if (d >= WAYPOINTS[i].dist && d <= WAYPOINTS[i + 1].dist) {
-          a = WAYPOINTS[i];
-          b = WAYPOINTS[i + 1];
-          break;
-        }
-      }
-      const span = Math.max(1, b.dist - a.dist);
-      const t = Math.max(0, Math.min(1, (d - a.dist) / span));
-      const x = a.x + (b.x - a.x) * t;
-      const y = a.y + (b.y - a.y) * t;
-      marker.setAttribute("transform", `translate(${x.toFixed(1)}, ${y.toFixed(1)})`);
-    }
-
-    function render() {
-      const nowHist = getCurrentHistTime();
-      const phase = getPhaseInfo(nowHist);
-      const pct = Math.min(100, Math.round((state.distance / TOTAL_DISTANCE) * 100));
-      const nightMarch = phase.isNight && (state.pace === "forced" || state.pace === "stealth") && !state.isCamped;
-      const plannedNightStop = phase.isNight && !nightMarch && state.distance < TOTAL_DISTANCE;
-
-      document.body.classList.remove("phase-day", "phase-dusk", "phase-night");
-      document.body.classList.add(`phase-${phase.id}`);
-
-      document.getElementById("phase-icon").textContent = phase.icon;
-      document.getElementById("hist-clock-text").textContent = `${formatHistDate(nowHist)} • ${phase.name}`;
-      document.getElementById("season-badge").textContent = `${MONTHS_RU[new Date(nowHist).getMonth()].toUpperCase()} ${new Date(nowHist).getFullYear()}`;
-
-      const badge = document.getElementById("camp-status-badge");
-      if (state.isCamped) {
-        badge.textContent = "Стоянка по приказу";
-        badge.className = "badge badge-amber";
-      } else if (plannedNightStop) {
-        badge.textContent = "Ночь — плановая стоянка";
-        badge.className = "badge";
-      } else if (nightMarch) {
-        badge.textContent = state.pace === "forced" ? "Ночной форсированный марш" : "Ночной скрытный ход";
-        badge.className = "badge badge-gold";
-      } else {
-        badge.textContent = "Движение по графику";
-        badge.className = "badge badge-green";
-      }
-
-      document.getElementById("dist-val").textContent = `${state.distance.toFixed(1)} / ${TOTAL_DISTANCE} вёрст`;
-      document.getElementById("supply-val").textContent = `${Math.round(state.supply)}%`;
-      document.getElementById("morale-val").textContent = `${Math.round(state.morale)}%`;
-      document.getElementById("fatigue-val").textContent = `${Math.round(state.fatigue)}%`;
-      document.getElementById("pct-val").textContent = `${pct}%`;
-      document.getElementById("pct-fill").style.width = `${pct}%`;
-
-      ["stealth", "normal", "forced"].forEach((p) => {
-        document.getElementById(`pace-${p}`).classList.toggle("active", state.pace === p);
       });
-
-      document.getElementById("patrol-badge").textContent = phase.isNight
-        ? "Ночь: стоянка по умолчанию"
-        : "День / Сумерки: переход";
-
-      document.getElementById("transition-box").style.display = state.distance >= 125 ? "block" : "none";
-
-      document.getElementById("log-box").innerHTML = state.logs
-        .map(
-          (item) =>
-            `<div class="log-entry"><span class="log-time">[${formatHistDate(item.ts)}]</span>${item.text}</div>`
-        )
-        .join("");
-
-      updateMarkerPosition();
     }
 
-    simulateStep();
+    if (state.stage === 'march_active' && state.distance >= 65 && !state.resolvedEvents.includes('volkhov_crossing')) {
+      events.push({
+        id: 'volkhov_crossing',
+        urgent: false,
+        title: 'Развилка у Волховских порогов',
+        text: 'Разъезды докладывают: по береговому тракту идти быстрее, но там ходят обозы. Лесными тропами тише, но тяжелее коням.',
+        choices: [
+          {
+            label: 'Идти лесной просекой вдоль берега',
+            hint: '+12% скрытности · +8% усталости',
+            effect: () => {
+              state.stealth = Math.min(100, state.stealth + 12);
+              state.fatigue = Math.min(100, state.fatigue + 8);
+              addLog("Свернули на глухую лесную дорогу — пыль от копыт не видна со стороны залива.");
+            }
+          },
+          {
+            label: 'Гнать по открытому тракту',
+            hint: '+12 вёрст рывком · −12% скрытности',
+            effect: () => {
+              state.distance = Math.min(TOTAL_DISTANCE, state.distance + 12);
+              state.stealth = Math.max(15, state.stealth - 12);
+              addLog("Дружина прошла открытым трактом и выиграла несколько часов пути.");
+            }
+          }
+        ]
+      });
+    }
+
+    if (state.stage === 'march_active' && state.distance >= 150 && !state.resolvedEvents.includes('pelgusiy_report')) {
+      events.push({
+        id: 'pelgusiy_report',
+        urgent: true,
+        title: 'Встреча с Пелгусием на рассвете',
+        text: 'Старейшина ижорцев лично встретил князя: шведы раскинули шатры у впадения Ижоры в Неву, часть рати на кораблях, дозоры беспечны.',
+        choices: [
+          {
+            label: 'План: конный удар в центр + пешая рать рубит сходни кораблей',
+            hint: 'Оптимальная тактика · +15% согласия/духа',
+            effect: () => {
+              state.veche = Math.min(100, state.veche + 15);
+              addLog("Пелгусий указал скрытый подход к лагерю. Гавриле Олексичу поручено отрезать шведов от шнеков.");
+            }
+          },
+          {
+            label: 'Встать на короткий привал в лощине перед атакой',
+            hint: 'Переводит отряд в режим лагеря для отдыха и проверки постов',
+            effect: () => {
+              state.isCamped = true;
+              state.fatigue = Math.max(0, state.fatigue - 18);
+              addLog("Дружина встала скрытным лагерем в лесной лощине перед броском к Ижоре.");
+            }
+          }
+        ]
+      });
+    }
+
+    if (state.stage === 'march_active' && state.distance >= TOTAL_DISTANCE && !state.battleFinished) {
+      events.push({
+        id: 'nevskaya_battle',
+        urgent: true,
+        title: '⚔️ КУЛЬМИНАЦИЯ: Устье Ижоры — Невская битва!',
+        text: `Войско у шведского лагеря. В строю: ${state.troops} воинов, скрытность: ${Math.round(state.stealth)}%, усталость: ${Math.round(state.fatigue)}%. Пора вести дружину в атаку!`,
+        choices: [
+          {
+            label: 'Внезапный удар дружиной на шатёр ярла',
+            hint: 'Стремительная атака в центр лагеря',
+            effect: () => resolveBattle('charge')
+          },
+          {
+            label: 'Охват лагеря с двух сторон и отсечение от кораблей',
+            hint: 'Меньше потерь при высокой скрытности',
+            effect: () => resolveBattle('flank')
+          }
+        ]
+      });
+    }
+
+    return events;
+  }
+
+  function resolveBattle(tactic) {
+    state.battleFinished = true;
+    const prepBonus = (state.troops - 360) * 0.04;
+    const score = state.stealth * 0.45 + state.veche * 0.25 + (100 - state.fatigue) * 0.25 + prepBonus + (tactic === 'flank' ? 8 : 5);
+    let outcomeText = "";
+    if (score >= 72) {
+      const losses = Math.round(state.troops * 0.05);
+      state.troops -= losses;
+      outcomeText = `Полная победа на Неве! Зимне-весенняя подготовка и внезапность (${Math.round(state.stealth)}%) решили исход: шведы не успели выстроить строй, сходни кораблей порублены. Потери: ${losses} воинов.`;
+    } else {
+      const losses = Math.round(state.troops * 0.14);
+      state.troops -= losses;
+      outcomeText = `Тяжёлая победа у Ижоры! Шведы успели занять оборону у шнеков, но натиск дружины опрокинул их. Потери: ${losses} воинов.`;
+    }
+    addLog("⚔️ " + outcomeText);
+    openModal("Итог Невской битвы (15 июля 1240 г.)", outcomeText, [
+      { label: "Завершить главу", action: closeModal }
+    ]);
+  }
+
+  // --- Микро-включения: с учётом стоянки/марша и времени суток ---
+  function renderMicroActions() {
+    const now = getHistNow();
+    const phase = getDayPhase(now);
+    const nightMode = phase.id === 'night';
+    const container = document.getElementById('micro-actions');
+
+    // 1. В Прологе (Новгород)
+    if (state.stage === 'prologue') {
+      const courtReady = now >= state.courtCooldownUntil;
+      const guardReady = now >= state.campCooldownUntil;
+      container.innerHTML = `
+        <div class="action-tile">
+          <div>
+            <h4>${nightMode ? '🕯️ Вечерняя грамота и работа с печатью' : '🏛️ Приём на Княжем дворе / Ярославовом дворище'}</h4>
+            <p>${nightMode
+              ? 'Тихий вечер в тереме: разбор донесений с рубежей и переписка с отцом Ярославом.'
+              : 'Дневной разбор тяжб, разговор с посадником и проверка городской казны.'}</p>
+          </div>
+          <button ${courtReady ? '' : 'disabled'} onclick="triggerPrologueCourt()">
+            ${courtReady ? (nightMode ? 'Разобрать грамоты' : 'Провести приём') : 'Дела разобраны (ждём новых вестей)'}
+          </button>
+        </div>
+
+        <div class="action-tile">
+          <div>
+            <h4>${nightMode ? '🌙 Ночная проверка караулов Детинца' : '⚔️ Смотр дружины и ристалище'}</h4>
+            <p>${nightMode
+              ? 'Обойти ночные посты на стенах Новгорода и проверить бдительность стражи.'
+              : 'Дневная тренировка гридней и проверка состояния коней и оружия.'}</p>
+          </div>
+          <button ${guardReady ? '' : 'disabled'} onclick="triggerCampOrCityCheck()">
+            ${guardReady ? (nightMode ? 'Обойти ночные караулы' : 'Провести смотр дружины') : 'Доступно позже'}
+          </button>
+        </div>
+      `;
+      return;
+    }
+
+    // 2. В Походе (Марш vs Привал/Лагерь)
+    const campReady = now >= state.campCooldownUntil;
+    const patrolReady = now >= state.patrolCooldownUntil;
+    const onMarch = state.stage === 'march_active' && !state.isCamped;
+
+    container.innerHTML = `
+      <div class="action-tile">
+        <div>
+          <h4>${nightMode ? '🔥 Ночной обход дозоров лагеря' : '⛺ Обход лагеря и обоза'}</h4>
+          <p>${onMarch
+            ? '🚫 Недоступно на марше: дружина идёт в колонне. Сначала встаньте на привал, чтобы разбить лагерь.'
+            : (nightMode
+              ? 'Отряд стоит лагерем: проверьте ночные костры и смену часовых.'
+              : 'Отряд на стоянке: проверьте коней, упряжь и настрой воинов.')}</p>
+        </div>
+        <button ${(onMarch || !campReady) ? 'disabled' : ''} onclick="triggerCampOrCityCheck()">
+          ${onMarch ? 'Недоступно на марше' : (campReady ? (nightMode ? 'Обойти ночные посты' : 'Проверить лагерь') : 'Лагерь проверен')}
+        </button>
+      </div>
+
+      <div class="action-tile">
+        <div>
+          <h4>🐎 Выслать конный разъезд</h4>
+          <p>Работает и на марше, и на привале: рекогносцировка впереди колонны и перехват лазутчиков.</p>
+        </div>
+        <button ${patrolReady ? '' : 'disabled'} onclick="triggerScoutPatrol()">
+          ${patrolReady ? 'Выйти в дозор (5 мин)' : 'Разъезд в пути'}
+        </button>
+      </div>
+    `;
+  }
+
+  function triggerPrologueCourt() {
+    const now = getHistNow();
+    const isNight = getDayPhase(now).id === 'night';
+    state.courtCooldownUntil = now + 12 * 3600000;
+
+    if (isNight) {
+      openModal(
+        "🕯️ Вечерний разбор донесений при свечах",
+        "Прибыл гонец от полоцкого тестя князя Брячислава и вестовой из Ладоги. В письме пишут, что свейские конунги сбирают суда на Готланде.",
+        [
+          {
+            label: "Отправить ответную грамоту и усилить заставы в Ладоге",
+            hint: "+8% разведки/скрытности · −4% казны",
+            action: () => {
+              state.stealth = Math.min(100, state.stealth + 8);
+              state.treasury = Math.max(0, state.treasury - 4);
+              addLog("Вечером при свечах князь отписал грамоту в Ладогу об усилении береговых дозоров.");
+              closeModal();
+            }
+          },
+          {
+            label: "Запросить торговую пошлину с заморских гостей на укрепление стен",
+            hint: "+8% казны · −4% согласия с Вече",
+            action: () => {
+              state.treasury = Math.min(100, state.treasury + 8);
+              state.veche = Math.max(0, state.veche - 4);
+              addLog("Введена дополнительная пошлина на заморский торг в пользу городской казны.");
+              closeModal();
+            }
+          }
+        ]
+      );
+    } else {
+      openModal(
+        "🏛️ Дневной суд и совет на Ярославовом дворище",
+        "Новгородские купцы спорят с посадскими людьми из-за гужевой повинности и поставки коней для княжеской дружины.",
+        [
+          {
+            label: "Рассудить по справедливости и оплатить коней из казны",
+            hint: "+10% согласия с Вече · +20 коней/воинов · −6% казны",
+            action: () => {
+              state.veche = Math.min(100, state.veche + 10);
+              state.troops += 20;
+              state.treasury = Math.max(0, state.treasury - 6);
+              addLog("Князь выкупил строевых коней за серебро — купечество и вече поддержали решение.");
+              closeModal();
+            }
+          },
+          {
+            label: "Подтвердить старую повинность в пользу дружины",
+            hint: "+30 воинов без траты казны · −6% согласия с Вече",
+            action: () => {
+              state.troops += 30;
+              state.veche = Math.max(0, state.veche - 6);
+              addLog("Дружина получила свежих коней по старинной повинности, хотя часть бояр ворчала.");
+              closeModal();
+            }
+          }
+        ]
+      );
+    }
+    saveState();
+  }
+
+  function triggerCampOrCityCheck() {
+    const now = getHistNow();
+    const isNight = getDayPhase(now).id === 'night';
+    state.campCooldownUntil = now + 6 * 3600000;
+
+    if (isNight) {
+      openModal(
+        isNight && state.stage === 'prologue' ? "🌙 Ночной обход караулов Детинца" : "🌙 Ночной обход лагеря",
+        "Ночь тиха, потрескивают костры и факелы. На дальнем посту молодой дружинник клюёт носом у копья, а у обоза вполголоса спорят о фураже.",
+        [
+          {
+            label: "Тихо разбудить часового и лично проверить периметр",
+            hint: "+8% скрытности/бдительности · +5% согласия",
+            action: () => {
+              state.stealth = Math.min(100, state.stealth + 8);
+              state.veche = Math.min(100, state.veche + 5);
+              addLog("Ночью князь лично обошёл посты и поправил караулы без лишнего шума.");
+              closeModal();
+            }
+          },
+          {
+            label: "Выдать караульным горячего сбитня и припасов из запаса",
+            hint: "−8% усталости · +8% боевого духа",
+            action: () => {
+              state.fatigue = Math.max(0, state.fatigue - 8);
+              state.veche = Math.min(100, state.veche + 8);
+              addLog("Ночью у костров князь поддержал людей — в стане укрепился порядок.");
+              closeModal();
+            }
+          }
+        ]
+      );
+    } else {
+      openModal(
+        state.stage === 'prologue' ? "⚔️ Дневной смотр дружины" : "☀️ Дневной смотр лагеря и обоза",
+        "Дружинники чистят кольчуги, перетягивают подпруги и осматривают копыта строевых коней.",
+        [
+          {
+            label: "Провести учебную сшибку и перековать коней",
+            hint: "+15 боеготовности дружины · −10% усталости",
+            action: () => {
+              state.troops += 15;
+              state.fatigue = Math.max(0, state.fatigue - 10);
+              addLog("Проведён дневной смотр: дружина в отличном порядке, кони перекованы.");
+              closeModal();
+            }
+          }
+        ]
+      );
+    }
+    saveState();
+  }
+
+  function triggerScoutPatrol() {
+    const now = getHistNow();
+    state.patrolCooldownUntil = now + 3 * 3600000;
+    openModal(
+      "🐎 Стычка передового разъезда",
+      "В двух верстах впереди ваш разъезд заметил троих чудских лазутчиков, наблюдавших за дорогой со скалистого уступа.",
+      [
+        {
+          label: "Тихо окружить и взять языками без шума",
+          hint: "+14% скрытности · узнали расположение пикетов",
+          action: () => {
+            state.stealth = Math.min(100, state.stealth + 14);
+            addLog("Разъезд без шума перехватил вражеских лазутчиков и выведал расположение постов.");
+            closeModal();
+          }
+        },
+        {
+          label: "Обойти стороной, не рискуя людьми",
+          hint: "+5% скрытности · без риска",
+          action: () => {
+            state.stealth = Math.min(100, state.stealth + 5);
+            addLog("Дозор скрытно обошёл наблюдательный пост врага лесной низиной.");
+            closeModal();
+          }
+        }
+      ]
+    );
+    saveState();
+  }
+
+  // --- Управление маршем и привалом ---
+  function setPace(pace) {
+    state.pace = pace;
+    const labels = { stealth: 'скрытный шаг', normal: 'походный строй', forced: 'форсированный марш' };
+    addLog(`Изменён темп движения: ${labels[pace]}.`);
+    saveState();
     render();
-    window.setInterval(() => {
-      simulateStep();
-      render();
-    }, 5000);
-  </script>
+  }
+
+  function toggleCamp() {
+    if (state.stage !== 'march_active') return;
+    state.isCamped = !state.isCamped;
+    if (state.isCamped) {
+      addLog("Отряд встал на привал и разбил походный лагерь. Теперь можно осмотреть обоз и проверить дозоры.");
+    } else {
+      addLog("Лагерь свёрнут! Дружина снова выступила на марш.");
+    }
+    saveState();
+    render();
+  }
+
+  // --- Кнопки тестирования времени ---
+  function advanceHours(hours) {
+    state.virtualOffsetMs += hours * 3600000;
+    simulateProgress();
+    render();
+  }
+
+  function advanceDays(days) {
+    advanceHours(days * 24);
+  }
+
+  function jumpToJuly1240() {
+    const currentHist = getHistNow();
+    const target = new Date(1240, 6, 11, 9, 0, 0).getTime(); // 11 июля 1240, 09:00
+    if (target > currentHist) {
+      state.virtualOffsetMs += (target - currentHist);
+    }
+    simulateProgress();
+    render();
+  }
+
+  function resetCampaign() {
+    state = createInitialState();
+    saveState();
+    render();
+  }
+
+  function openModal(title, body, choices) {
+    document.getElementById('modal-title').textContent = title;
+    document.getElementById('modal-body').textContent = body;
+    const box = document.getElementById('modal-choices');
+    box.innerHTML = '';
+    choices.forEach(c => {
+      const btn = document.createElement('button');
+      btn.className = 'choice-btn';
+      btn.innerHTML = `${c.label}${c.hint ? `<small>${c.hint}</small>` : ''}`;
+      btn.onclick = () => {
+        c.action();
+        saveState();
+        render();
+      };
+      box.appendChild(btn);
+    });
+    document.getElementById('modal').classList.add('open');
+  }
+
+  function closeModal() {
+    document.getElementById('modal').classList.remove('open');
+  }
+
+  function getMarkerCoords(dist) {
+    for (let i = 0; i < WAYPOINTS.length - 1; i++) {
+      const a = WAYPOINTS[i];
+      const b = WAYPOINTS[i + 1];
+      if (dist >= a.dist && dist <= b.dist) {
+        const t = (dist - a.dist) / (b.dist - a.dist);
+        return {
+          x: a.x + (b.x - a.x) * t,
+          y: a.y + (b.y - a.y) * t,
+          label: t < 0.5 ? a.name : `На пути к: ${b.name}`
+        };
+      }
+    }
+    const last = WAYPOINTS[WAYPOINTS.length - 1];
+    return { x: last.x, y: last.y, label: last.name };
+  }
+
+  function render() {
+    simulateProgress();
+    const now = getHistNow();
+    const phase = getDayPhase(now);
+    const season = getSeasonName(now);
+
+    document.body.className = `phase-${phase.id}`;
+    document.getElementById('phase-icon').textContent = phase.icon;
+    document.getElementById('hist-date-display').textContent = `${formatHistDate(now)} (${season})`;
+    document.getElementById('game-clock').textContent = formatTime(now);
+    document.getElementById('phase-name').textContent = phase.name;
+
+    // Заголовки в зависимости от фазы кампании
+    if (state.stage === 'prologue') {
+      document.getElementById('header-title').textContent = `НОВГОРОДСКИЙ ПРОЛОГ (${new Date(now).getFullYear()} г.)`;
+      document.getElementById('stage-badge').className = 'badge ok';
+      document.getElementById('stage-badge').textContent = `${season} · Управление и подготовка`;
+      document.getElementById('target-circle').setAttribute('fill', '#4d5a70');
+      document.getElementById('target-label').setAttribute('fill', '#9da6b5');
+      document.getElementById('target-label').textContent = 'Устье Ижоры (Рубеж)';
+    } else {
+      document.getElementById('header-title').textContent = '1240: БРОСОК НА НЕВУ';
+      document.getElementById('stage-badge').className = 'badge alert';
+      document.getElementById('stage-badge').textContent = state.isCamped ? 'Летний поход · На стоянке / привале' : 'Летний поход · На марше';
+      document.getElementById('target-circle').setAttribute('fill', '#c84b31');
+      document.getElementById('target-label').setAttribute('fill', '#ff9d8a');
+      document.getElementById('target-label').textContent = 'Устье Ижоры (Шведы)';
+    }
+
+    // Статы
+    document.getElementById('stat-troops').textContent = `${state.troops} воинов`;
+    document.getElementById('bar-troops').style.width = `${Math.min(100, (state.troops / 650) * 100)}%`;
+
+    document.getElementById('stat-veche').textContent = `${Math.round(state.veche)}%`;
+    document.getElementById('bar-veche').style.width = `${state.veche}%`;
+
+    document.getElementById('stat-treasury').textContent = `${Math.round(state.treasury)}%`;
+    document.getElementById('bar-treasury').style.width = `${state.treasury}%`;
+
+    if (state.stage === 'prologue') {
+      document.getElementById('stat4-label').textContent = 'Разведка и готовность';
+      document.getElementById('stat4-val').textContent = `${Math.round(state.stealth)}%`;
+      document.getElementById('bar-stat4').style.width = `${state.stealth}%`;
+    } else {
+      document.getElementById('stat4-label').textContent = `Скрытность / Усталость`;
+      document.getElementById('stat4-val').textContent = `${Math.round(state.stealth)}% / ${Math.round(state.fatigue)}%`;
+      document.getElementById('bar-stat4').style.width = `${state.stealth}%`;
+    }
+
+    // Карта и статус стоянки/марша
+    const coords = getMarkerCoords(state.distance);
+    document.getElementById('army-marker').setAttribute('transform', `translate(${coords.x}, ${coords.y})`);
+    const ratio = state.distance / TOTAL_DISTANCE;
+    document.getElementById('route-progress').setAttribute('stroke-dashoffset', `${660 * (1 - ratio)}`);
+    document.getElementById('location-label').textContent = `Позиция: ${coords.label}`;
+
+    const campRow = document.getElementById('camp-toggle-row');
+    const paceBtns = document.getElementById('pace-buttons');
+
+    if (state.stage === 'prologue') {
+      document.getElementById('distance-label').textContent = 'Статус: Князь на столе в Новгороде';
+      document.getElementById('eta-badge').textContent = 'До лета 1240: подготовка';
+      paceBtns.style.display = 'none';
+      document.getElementById('movement-hint').textContent = 'Войско на зимне-весенних квартирах в Новгороде (походный темп не задан).';
+      campRow.innerHTML = '';
+    } else if (state.stage === 'march_alert') {
+      document.getElementById('distance-label').textContent = 'Статус: Сбор у Софии перед выступлением';
+      document.getElementById('eta-badge').textContent = 'Ожидает приказа выступить';
+      paceBtns.style.display = 'grid';
+      document.getElementById('movement-hint').textContent = 'Выберите стартовый темп и примите решение на военном совете:';
+      campRow.innerHTML = '';
+    } else {
+      paceBtns.style.display = 'grid';
+      document.getElementById('movement-hint').textContent = state.isCamped
+        ? 'Отряд на привале (движение приостановлено, открыт лагерь):'
+        : 'Отряд на марше (движение в реальном времени 1:1):';
+      document.getElementById('distance-label').textContent = `Пройдено: ${Math.round(state.distance)} / ${TOTAL_DISTANCE} вёрст`;
+
+      const speedMap = { stealth: 2.1, normal: 2.9, forced: 3.9 };
+      const remDist = Math.max(0, TOTAL_DISTANCE - state.distance);
+      const remHours = Math.ceil(remDist / (speedMap[state.pace] || 2.9));
+      document.getElementById('eta-badge').textContent = remDist === 0 ? 'Вышли к цели!' : (state.isCamped ? 'Привал (пауза марша)' : `До Ижоры: ~${remHours} ч`);
+
+      if (remDist > 0 && !state.battleFinished) {
+        campRow.innerHTML = state.isCamped
+          ? `<button class="active" onclick="toggleCamp()">🐎 Свернуть лагерь и продолжить марш</button>`
+          : `<button onclick="toggleCamp()">⛺ Встать на привал (открыть проверку лагеря)</button>`;
+      } else {
+        campRow.innerHTML = '';
+      }
+    }
+
+    ['stealth', 'normal', 'forced'].forEach(p => {
+      document.getElementById(`pace-${p}`).classList.toggle('active', state.pace === p);
+    });
+
+    // События
+    const events = getAvailableEvents();
+    const evContainer = document.getElementById('events-container');
+    const evBadge = document.getElementById('events-count');
+    if (events.length === 0) {
+      evBadge.className = 'badge';
+      evBadge.textContent = 'Спокойный ход дел';
+      evContainer.innerHTML = `<p style="font-size:0.85rem; color:var(--text-muted);">Срочных указов нет. Мир живёт в реальном времени 1:1.</p>`;
+    } else {
+      evBadge.className = 'badge alert';
+      evBadge.textContent = `${events.length} активн.`;
+      evContainer.innerHTML = events.map(ev => `
+        <div class="event-card ${ev.urgent ? 'urgent' : ''}">
+          <h3>${ev.title}</h3>
+          <p>${ev.text}</p>
+          <div class="choices" id="choices-${ev.id}"></div>
+        </div>
+      `).join('');
+
+      events.forEach(ev => {
+        const cBox = document.getElementById(`choices-${ev.id}`);
+        ev.choices.forEach(ch => {
+          const btn = document.createElement('button');
+          btn.className = 'choice-btn';
+          btn.innerHTML = `${ch.label}<small>${ch.hint}</small>`;
+          btn.onclick = () => {
+            if (!state.resolvedEvents.includes(ev.id) && ev.id !== 'nevskaya_battle' && ev.id !== 'ready_for_summer_hint') {
+              state.resolvedEvents.push(ev.id);
+            }
+            ch.effect();
+            saveState();
+            render();
+          };
+          cBox.appendChild(btn);
+        });
+      });
+    }
+
+    renderMicroActions();
+
+    // Летопись
+    document.getElementById('chronicle-log').innerHTML = state.logs.map(item => `
+      <div class="log-item">
+        <span class="log-time">[${formatHistDate(item.ts)}, ${formatTime(item.ts)}]</span>${item.text}
+      </div>
+    `).join('');
+  }
+
+  render();
+  setInterval(render, 15000);
+</script>
 </body>
 </html>

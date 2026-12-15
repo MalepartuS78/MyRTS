@@ -1,23 +1,19 @@
 {
-  "name": "Александр Невский (1239–1242) — Кампания RTS 1:1",
+  "name": "Александр Невский (1239–1242) — RTS 1:1",
   "short_name": "Невский 1240",
-  "description": "Историческая стратегия в реальном времени с суточным графиком похода, плановыми ночными стоянками, выбором маршрута и Невской битвой.",
   "start_url": "./",
-  "scope": "./",
   "display": "standalone",
-  "orientation": "any",
   "background_color": "#141820",
   "theme_color": "#141820",
-  "lang": "ru",
   "icons": [
     {
-      "src": "icons/icon-192.png",
+      "src": "./icons/icon-192.png",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "any maskable"
     },
     {
-      "src": "icons/icon-512.png",
+      "src": "./icons/icon-512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any maskable"
