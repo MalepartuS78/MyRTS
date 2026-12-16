@@ -68,6 +68,21 @@
       border-radius: 14px;
       padding: 16px;
     }
+    .card.is-fullscreen {
+      position: fixed;
+      inset: 10px;
+      z-index: 999;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      max-height: calc(100vh - 20px);
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.72);
+    }
+    .card.is-fullscreen #three-map-box {
+      flex: 1;
+      height: auto;
+      min-height: 0;
+    }
     .card h2 {
       margin: 0 0 10px;
       font-size: 1rem;
@@ -101,7 +116,7 @@
       border-radius: 12px;
       overflow: hidden;
       border: 1px solid var(--border);
-      background: #10151d;
+      background: #141b24;
       position: relative;
     }
     .status-row {
@@ -175,13 +190,14 @@
     </header>
 
     <div class="grid-main">
-      <section class="card">
+      <section id="map-card" class="card">
         <h2>3D-рельеф, пологие реки, леса и туман войны</h2>
         <div class="map-toolbar">
           <button id="btn-fog-toggle" type="button" class="active">Туман войны: ВКЛ</button>
           <button id="btn-reset-fog" type="button">Сбросить разведку</button>
           <button id="btn-follow-toggle" type="button" class="active">Камера за отрядом: ВКЛ</button>
           <button id="btn-reset-cam" type="button">Сброс камеры</button>
+          <button id="btn-fullscreen-toggle" type="button">На весь экран</button>
         </div>
 
         <div id="three-map-box"></div>
@@ -195,7 +211,7 @@
       <aside class="card">
         <h2>Состояние и маршрут</h2>
         <div class="stats-grid">
-          <div class="stat"><span>Скрытность</span><strong id="stat-stealth">65%</strong></div>
+          <div class="stat"><span>Скрытность</span><strong id="stat-stealth">75%</strong></div>
           <div class="stat"><span>Усталость</span><strong id="stat-fatigue">10%</strong></div>
           <div class="stat"><span>Припасы</span><strong id="stat-supply">100%</strong></div>
           <div class="stat"><span>Ритм</span><strong>1:1 Реал</strong></div>
@@ -238,23 +254,45 @@
     import * as THREE from 'three';
     import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 
-    const STORAGE_KEY = 'neva_march_3d_state_v1';
+    const STORAGE_KEY = 'neva_march_3d_state_v2';
 
+    // Соответствие SVG viewBox (0..1000, 0..1120) из map-1240 -> 3D мир (X: -480..480, Z: -537.6..537.6)
+    const SVG_W = 1000;
+    const SVG_H = 1120;
+    const WORLD_W = 960;
+    const WORLD_D = WORLD_W * (SVG_H / SVG_W); // 1075.2 — без вытягивания пропорций карты
+    const EXTENT_SIZE = 2800; // сплошная горизонт-земля и вода, чтобы карта не висела прямоугольником
+    const WATER_Y = 0;
+
+    function svgToWorld(sx, sy) {
+      return {
+        x: ((sx / SVG_W) - 0.5) * WORLD_W,
+        z: ((sy / SVG_H) - 0.5) * WORLD_D
+      };
+    }
+
+    // Ключевые географические точки с map-1240:
+    // Ильмень на юге (SVG ~550, 1035), Новгород (550, 968), Волхов на север (658, 605 -> 764, 298),
+    // Ладога на северо-востоке (745, 135), Исток Невы (555, 232), Нева на запад в море (195, 190),
+    // Тосна (412, 284 -> 455, 585), Ижора (278, 238 -> 260, 565), Мга (488, 265 -> 565, 405).
     const ROUTES = {
       volok: {
         name: 'Через Тосну и волок (Саблино)',
         versts: 235,
         stealth: 75,
         fatigueGain: 1.0,
-        points: [
-          new THREE.Vector2(85, 420),
-          new THREE.Vector2(105, 250),
-          new THREE.Vector2(145, 95),
-          new THREE.Vector2(70, -15),
-          new THREE.Vector2(-45, -45),
-          new THREE.Vector2(-120, -10),
-          new THREE.Vector2(-195, -55),
-          new THREE.Vector2(-255, -135)
+        svgPoints: [
+          [550, 968],
+          [608, 790],
+          [658, 605],
+          [745, 425],
+          [764, 298],
+          [665, 252],
+          [555, 232],
+          [412, 286],
+          [410, 385],
+          [292, 382],
+          [278, 238]
         ]
       },
       neva: {
@@ -262,14 +300,17 @@
         versts: 225,
         stealth: 45,
         fatigueGain: 0.85,
-        points: [
-          new THREE.Vector2(85, 420),
-          new THREE.Vector2(105, 250),
-          new THREE.Vector2(145, 95),
-          new THREE.Vector2(70, -15),
-          new THREE.Vector2(-55, -35),
-          new THREE.Vector2(-175, -75),
-          new THREE.Vector2(-255, -135)
+        svgPoints: [
+          [550, 968],
+          [608, 790],
+          [658, 605],
+          [745, 425],
+          [764, 298],
+          [665, 252],
+          [555, 232],
+          [415, 282],
+          [325, 252],
+          [278, 238]
         ]
       },
       naziya: {
@@ -277,21 +318,24 @@
         versts: 240,
         stealth: 60,
         fatigueGain: 1.25,
-        points: [
-          new THREE.Vector2(85, 420),
-          new THREE.Vector2(125, 265),
-          new THREE.Vector2(165, 115),
-          new THREE.Vector2(45, 35),
-          new THREE.Vector2(-85, 20),
-          new THREE.Vector2(-185, -35),
-          new THREE.Vector2(-255, -135)
+        svgPoints: [
+          [550, 968],
+          [608, 790],
+          [658, 605],
+          [745, 425],
+          [764, 298],
+          [645, 345],
+          [535, 412],
+          [414, 398],
+          [292, 382],
+          [278, 238]
         ]
       }
     };
 
     const state = {
       routeKey: 'volok',
-      progress: 0, // 0..1
+      progress: 0,
       stealth: 75,
       fatigue: 10,
       supply: 100,
@@ -346,18 +390,15 @@
       box.innerHTML = state.logs.map((item) => `<div>${item}</div>`).join('');
     }
 
-    // --- 3D-сцена: пологие реки, леса на InstancedMesh, туман войны ---
-    const MAP_SIZE = 960;
-    const GRID_RES = 240;
-    const WATER_Y = 0;
-
+    // --- 3D-сцена: карта по map-1240, бесшовный горизонт, густые леса, города и туман войны на весь экран ---
     const container = document.getElementById('three-map-box');
     const scene = new THREE.Scene();
-    scene.background = new THREE.Color('#131923');
-    scene.fog = new THREE.FogExp2('#131923', 0.00095);
+    scene.background = new THREE.Color('#1c2633');
+    scene.fog = new THREE.FogExp2('#1c2633', 0.00055);
 
-    const camera = new THREE.PerspectiveCamera(45, container.clientWidth / container.clientHeight, 0.5, 2600);
-    camera.position.set(140, 210, 520);
+    const camera = new THREE.PerspectiveCamera(45, container.clientWidth / container.clientHeight, 0.5, 4200);
+    const novgorodPos = svgToWorld(550, 968);
+    camera.position.set(novgorodPos.x + 120, 240, novgorodPos.z + 240);
 
     const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
     renderer.setSize(container.clientWidth, container.clientHeight);
@@ -370,22 +411,21 @@
     controls.enableDamping = true;
     controls.maxPolarAngle = Math.PI * 0.46;
     controls.minDistance = 40;
-    controls.maxDistance = 850;
-    controls.target.set(60, 0, 240);
+    controls.maxDistance = 1250;
+    controls.target.set(novgorodPos.x, 0, novgorodPos.z - 120);
 
-    scene.add(new THREE.HemisphereLight('#c4d8ec', '#3e392a', 0.95));
-    const sun = new THREE.DirectionalLight('#fff0cf', 1.65);
-    sun.position.set(220, 280, 160);
+    scene.add(new THREE.HemisphereLight('#c8dcf0', '#443d2d', 1.0));
+    const sun = new THREE.DirectionalLight('#fff1d2', 1.7);
+    sun.position.set(260, 320, 200);
     sun.castShadow = true;
     sun.shadow.mapSize.set(2048, 2048);
-    sun.shadow.camera.left = -480;
-    sun.shadow.camera.right = 480;
-    sun.shadow.camera.top = 480;
-    sun.shadow.camera.bottom = -480;
+    sun.shadow.camera.left = -560;
+    sun.shadow.camera.right = 560;
+    sun.shadow.camera.top = 560;
+    sun.shadow.camera.bottom = -560;
     sun.shadow.bias = -0.0005;
     scene.add(sun);
 
-    // Детерминированный шум
     function hash2(x, y) {
       const s = Math.sin(x * 127.1 + y * 311.7) * 43758.5453123;
       return s - Math.floor(s);
@@ -414,37 +454,42 @@
       return t * t * (3 - 2 * t);
     }
 
-    // Опорные русла рек и водоёмов (Волхов, Нева, Тосна, Ижора, Ильмень, Ладога)
-    const volhovCurve = new THREE.CatmullRomCurve3([
-      new THREE.Vector3(85, 0, 445),
-      new THREE.Vector3(95, 0, 310),
-      new THREE.Vector3(115, 0, 185),
-      new THREE.Vector3(145, 0, 75),
-      new THREE.Vector3(155, 0, -25)
+    function makeCurveFromSvg(svgPts) {
+      return new THREE.CatmullRomCurve3(
+        svgPts.map(([sx, sy]) => {
+          const w = svgToWorld(sx, sy);
+          return new THREE.Vector3(w.x, 0, w.z);
+        })
+      );
+    }
+
+    // Гидрография строго по map-1240:
+    // Волхов (юг -> север в Ладогу), Нева (исток у Ладоги -> запад в Финский залив/Варяжское море),
+    // Тосна (север -> юг, пороги у глинта), Ижора (север -> юг западнее Тосны), Мга (восточный приток Невы).
+    const volhovCurve = makeCurveFromSvg([
+      [555, 978], [562, 910], [588, 855], [608, 790],
+      [632, 665], [658, 605], [725, 490], [745, 425], [768, 265]
     ]);
-    const nevaCurve = new THREE.CatmullRomCurve3([
-      new THREE.Vector3(70, 0, -35),
-      new THREE.Vector3(-15, 0, -25),
-      new THREE.Vector3(-105, 0, -55),
-      new THREE.Vector3(-195, 0, -95),
-      new THREE.Vector3(-285, 0, -145)
+    const nevaCurve = makeCurveFromSvg([
+      [555, 232], [510, 245], [465, 278], [415, 282],
+      [365, 285], [325, 252], [275, 235], [195, 190]
     ]);
-    const tosnaCurve = new THREE.CatmullRomCurve3([
-      new THREE.Vector3(-45, 0, -42),
-      new THREE.Vector3(-42, 0, 25),
-      new THREE.Vector3(-48, 0, 95)
+    const tosnaCurve = makeCurveFromSvg([
+      [412, 284], [414, 345], [412, 405], [442, 515], [455, 585]
     ]);
-    const izhoraCurve = new THREE.CatmullRomCurve3([
-      new THREE.Vector3(-195, 0, -95),
-      new THREE.Vector3(-188, 0, -25),
-      new THREE.Vector3(-182, 0, 55)
+    const izhoraCurve = makeCurveFromSvg([
+      [278, 238], [272, 285], [292, 385], [275, 505], [260, 565]
+    ]);
+    const mgaCurve = makeCurveFromSvg([
+      [488, 265], [502, 315], [535, 350], [565, 405]
     ]);
 
     const riverSamples = [
-      ...volhovCurve.getPoints(90),
+      ...volhovCurve.getPoints(95),
       ...nevaCurve.getPoints(90),
-      ...tosnaCurve.getPoints(45),
-      ...izhoraCurve.getPoints(45)
+      ...tosnaCurve.getPoints(55),
+      ...izhoraCurve.getPoints(55),
+      ...mgaCurve.getPoints(35)
     ];
 
     function minDistToRivers(x, z) {
@@ -458,77 +503,101 @@
       return Math.sqrt(minD2);
     }
 
+    // Озеро Ильмень (юг: SVG ~550, 1038), Ладожское озеро (северо-восток: SVG ~745, 135),
+    // Варяжское / Балтийское море (северо-запад: SVG ~112, 165)
+    const ilmenCenter = svgToWorld(550, 1038);
+    const ladogaCenter = svgToWorld(745, 135);
+    const seaCenter = svgToWorld(112, 165);
+
     function distToLakeIlmen(x, z) {
-      // Южнее Новгорода (z > 445)
-      const dx = (x - 85) / 145;
-      const dz = (z - 535) / 85;
+      const dx = (x - ilmenCenter.x) / 145;
+      const dz = (z - ilmenCenter.z) / 72;
       return Math.sqrt(dx * dx + dz * dz);
     }
 
     function distToLakeLadoga(x, z) {
-      // Северо-восток (x > 135, z < -45)
-      const dx = (x - 285) / 170;
-      const dz = (z + 185) / 145;
+      const dx = (x - ladogaCenter.x) / 215;
+      const dz = (z - ladogaCenter.z) / 138;
       return Math.sqrt(dx * dx + dz * dz);
     }
 
     function distToSea(x, z) {
-      // Северо-запад (x < -275, z < -135)
-      const dx = (x + 390) / 135;
-      const dz = (z + 235) / 115;
+      const dx = (x - seaCenter.x) / 120;
+      const dz = (z - seaCenter.z) / 95;
       return Math.sqrt(dx * dx + dz * dz);
+    }
+
+    // Балтийско-Ладожский глинт (SVG ~35, 310 -> 335, 368 -> 665, 426)
+    const glintP0 = svgToWorld(35, 310);
+    const glintP1 = svgToWorld(335, 368);
+    const glintP2 = svgToWorld(665, 426);
+
+    function glintZAtX(x) {
+      if (x <= glintP1.x) {
+        const t = (x - glintP0.x) / Math.max(1, glintP1.x - glintP0.x);
+        return THREE.MathUtils.lerp(glintP0.z, glintP1.z, t);
+      }
+      const t = (x - glintP1.x) / Math.max(1, glintP2.x - glintP1.x);
+      return THREE.MathUtils.lerp(glintP1.z, glintP2.z, t);
     }
 
     // Пологая высота рельефа без крутых «каньонов»
     function getTerrainHeight(x, z) {
-      let h = fbm((x + 600) * 0.0045, (z + 600) * 0.0045, 4) * 14;
+      let h = fbm((x + 800) * 0.0042, (z + 800) * 0.0042, 4) * 13.5;
 
-      // Мягкий широкий уступ глинта (пологий вал, затухающий у речных долин)
-      const glintLineZ = 15 + Math.sin(x * 0.008) * 18;
-      const glintBand = Math.exp(-Math.pow((z - glintLineZ) / 68, 2));
+      // Пологий уступ глинта, затухающий в долинах рек
+      const gZ = glintZAtX(x) + Math.sin(x * 0.01) * 10;
+      const glintBand = Math.exp(-Math.pow((z - gZ) / 72, 2));
       const dRiver = minDistToRivers(x, z);
-      const valleyFlatten = smoothstep(18, 72, dRiver); // в долинах рек уступ сглаживается
-      h += glintBand * 7.5 * valleyFlatten;
+      const valleyFlatten = smoothstep(20, 78, dRiver);
+      h += glintBand * 7.2 * valleyFlatten;
 
-      // Пологие речные долины (дно всего ~1.1 ниже воды, широкий откос без обрывов)
-      const halfChannel = 12;
-      const gentleBankWidth = 44;
+      // Пологие речные долины
+      const halfChannel = 11.5;
+      const gentleBankWidth = 46;
       if (dRiver < halfChannel + gentleBankWidth) {
         if (dRiver <= halfChannel) {
           const t = dRiver / halfChannel;
           h = WATER_Y - 1.15 * (1 - t * t);
         } else {
           const bt = smoothstep(halfChannel, halfChannel + gentleBankWidth, dRiver);
-          const bankBase = Math.max(WATER_Y + 0.45, Math.min(h, WATER_Y + 4.2));
+          const bankBase = Math.max(WATER_Y + 0.45, Math.min(h, WATER_Y + 4.0));
           h = THREE.MathUtils.lerp(WATER_Y + 0.35, bankBase, bt);
         }
       }
 
-      // Озёра и море — плавный спуск ниже уровня воды
+      // Ильмень, Ладога и море
       const dIlmen = distToLakeIlmen(x, z);
       if (dIlmen < 1.25) {
-        const t = smoothstep(0.75, 1.25, dIlmen);
-        h = THREE.MathUtils.lerp(WATER_Y - 2.4, h, t);
+        h = THREE.MathUtils.lerp(WATER_Y - 2.4, h, smoothstep(0.75, 1.25, dIlmen));
       }
       const dLadoga = distToLakeLadoga(x, z);
       if (dLadoga < 1.25) {
-        const t = smoothstep(0.75, 1.25, dLadoga);
-        h = THREE.MathUtils.lerp(WATER_Y - 2.8, h, t);
+        h = THREE.MathUtils.lerp(WATER_Y - 2.8, h, smoothstep(0.75, 1.25, dLadoga));
       }
       const dSea = distToSea(x, z);
       if (dSea < 1.25) {
-        const t = smoothstep(0.75, 1.25, dSea);
-        h = THREE.MathUtils.lerp(WATER_Y - 2.6, h, t);
+        h = THREE.MathUtils.lerp(WATER_Y - 2.6, h, smoothstep(0.75, 1.25, dSea));
+      }
+
+      // Мягкое затухание за пределами основной карты, чтобы край уходил естественно в горизонт
+      const edgeX = Math.max(0, Math.abs(x) - WORLD_W * 0.5);
+      const edgeZ = Math.max(0, Math.abs(z) - WORLD_D * 0.5);
+      const edgeDist = Math.hypot(edgeX, edgeZ);
+      if (edgeDist > 0) {
+        const blend = smoothstep(0, 420, edgeDist);
+        const outerH = fbm(x * 0.002, z * 0.002, 2) * 5 + 2.2;
+        h = THREE.MathUtils.lerp(h, outerH, blend);
       }
 
       return h;
     }
 
-    // --- Туман войны на DataTexture ---
-    const FOW_W = 160;
-    const FOW_H = 160;
+    // --- Туман войны на DataTexture на весь видимый горизонт (EXTENT_SIZE) ---
+    const FOW_W = 192;
+    const FOW_H = 192;
     const fowData = new Uint8Array(FOW_W * FOW_H);
-    fowData.fill(0); // 0 = скрыто, 128 = разведано, 255 = видно сейчас
+    fowData.fill(0);
 
     const fowTexture = new THREE.DataTexture(fowData, FOW_W, FOW_H, THREE.RedFormat, THREE.UnsignedByteType);
     fowTexture.minFilter = THREE.LinearFilter;
@@ -538,14 +607,14 @@
     const fowUniforms = {
       uFogTex: { value: fowTexture },
       uFogEnabled: { value: 1.0 },
-      uMapSize: { value: MAP_SIZE }
+      uExtentSize: { value: EXTENT_SIZE }
     };
 
     function applyFogShader(material) {
       material.onBeforeCompile = (shader) => {
         shader.uniforms.uFogTex = fowUniforms.uFogTex;
         shader.uniforms.uFogEnabled = fowUniforms.uFogEnabled;
-        shader.uniforms.uMapSize = fowUniforms.uMapSize;
+        shader.uniforms.uExtentSize = fowUniforms.uExtentSize;
 
         shader.vertexShader = shader.vertexShader
           .replace('#include <common>', '#include <common>\nvarying vec3 vWorldPosFog;')
@@ -560,15 +629,15 @@
             `#include <common>
             uniform sampler2D uFogTex;
             uniform float uFogEnabled;
-            uniform float uMapSize;
+            uniform float uExtentSize;
             varying vec3 vWorldPosFog;`
           )
           .replace(
             '#include <dithering_fragment>',
             `if (uFogEnabled > 0.5) {
-              vec2 uvFog = clamp((vWorldPosFog.xz / uMapSize) + 0.5, 0.002, 0.998);
+              vec2 uvFog = clamp((vWorldPosFog.xz / uExtentSize) + 0.5, 0.002, 0.998);
               float vis = texture2D(uFogTex, uvFog).r;
-              float dimFactor = mix(0.20, 1.0, smoothstep(0.0, 0.6, vis));
+              float dimFactor = mix(0.24, 1.0, smoothstep(0.0, 0.65, vis));
               gl_FragColor.rgb *= dimFactor;
             }
             #include <dithering_fragment>`
@@ -577,16 +646,15 @@
     }
 
     function revealAround(wx, wz, radius) {
-      const half = MAP_SIZE * 0.5;
       for (let i = 0; i < fowData.length; i++) {
-        if (fowData[i] === 255) fowData[i] = 140;
+        if (fowData[i] === 255) fowData[i] = 145;
       }
       const r2 = radius * radius;
       for (let gy = 0; gy < FOW_H; gy++) {
-        const z = ((gy + 0.5) / FOW_H - 0.5) * MAP_SIZE;
+        const z = ((gy + 0.5) / FOW_H - 0.5) * EXTENT_SIZE;
         const dz = z - wz;
         for (let gx = 0; gx < FOW_W; gx++) {
-          const x = ((gx + 0.5) / FOW_W - 0.5) * MAP_SIZE;
+          const x = ((gx + 0.5) / FOW_W - 0.5) * EXTENT_SIZE;
           const dx = x - wx;
           if (dx * dx + dz * dz <= r2) {
             fowData[gy * FOW_W + gx] = 255;
@@ -599,12 +667,12 @@
     function resetFog() {
       fowData.fill(0);
       const startPt = getCurrentPosition2D();
-      revealAround(startPt.x, startPt.y, 105);
+      revealAround(startPt.x, startPt.y, 130);
       fowTexture.needsUpdate = true;
     }
 
-    // Геометрия рельефа
-    const terrainGeo = new THREE.PlaneGeometry(MAP_SIZE, MAP_SIZE, GRID_RES, GRID_RES);
+    // Сплошная сетка рельефа и воды на весь горизонт (без парящего прямоугольника)
+    const terrainGeo = new THREE.PlaneGeometry(EXTENT_SIZE, EXTENT_SIZE, 260, 260);
     terrainGeo.rotateX(-Math.PI / 2);
     const posAttr = terrainGeo.attributes.position;
     const colors = new Float32Array(posAttr.count * 3);
@@ -612,7 +680,7 @@
     const cWaterbed = new THREE.Color('#2d4a5e');
     const cShore = new THREE.Color('#8c7a5b');
     const cMeadow = new THREE.Color('#4d6b3d');
-    const cForestFloor = new THREE.Color('#3c5732');
+    const cForestFloor = new THREE.Color('#35522c');
     const cPlateau = new THREE.Color('#7a7356');
     const tmpCol = new THREE.Color();
 
@@ -649,8 +717,7 @@
     terrainMesh.receiveShadow = true;
     scene.add(terrainMesh);
 
-    // Водная гладь
-    const waterGeo = new THREE.PlaneGeometry(MAP_SIZE, MAP_SIZE, 1, 1);
+    const waterGeo = new THREE.PlaneGeometry(EXTENT_SIZE, EXTENT_SIZE, 1, 1);
     waterGeo.rotateX(-Math.PI / 2);
     const waterMat = new THREE.MeshStandardMaterial({
       color: '#32638c',
@@ -665,16 +732,106 @@
     waterMesh.receiveShadow = true;
     scene.add(waterMesh);
 
-    // Леса через InstancedMesh (хвойные кроны + стволы)
-    const TREE_COUNT = 2600;
+    // Схематичные города: Великий Новгород (550, 968) и Старая Ладога (764, 298)
+    const novgorodW = svgToWorld(550, 968);
+    const ladogaW = svgToWorld(764, 298);
+
+    const wallMat = new THREE.MeshStandardMaterial({ color: '#8e826b', roughness: 0.9 });
+    const houseMat = new THREE.MeshStandardMaterial({ color: '#6d4c32', roughness: 0.88 });
+    const roofMat = new THREE.MeshStandardMaterial({ color: '#476847', roughness: 0.85 });
+    const domeMat = new THREE.MeshStandardMaterial({ color: '#d4a34b', roughness: 0.55, metalness: 0.2 });
+    [wallMat, houseMat, roofMat, domeMat].forEach(applyFogShader);
+
+    function createSchematicTown(cx, cz, options) {
+      const town = new THREE.Group();
+      const baseY = Math.max(WATER_Y + 0.35, getTerrainHeight(cx, cz));
+      town.position.set(cx, baseY, cz);
+
+      const ringWall = new THREE.Mesh(
+        new THREE.RingGeometry(options.radius - 1.2, options.radius + 1.2, 24),
+        wallMat
+      );
+      ringWall.rotation.x = -Math.PI / 2;
+      ringWall.position.y = 0.25;
+      town.add(ringWall);
+
+      const wallSeg = new THREE.Mesh(
+        new THREE.CylinderGeometry(options.radius, options.radius, 3.2, 18, 1, true),
+        wallMat
+      );
+      wallSeg.position.y = 1.6;
+      town.add(wallSeg);
+
+      const towerGeo = new THREE.CylinderGeometry(1.7, 2.0, 6.2, 7);
+      const capGeo = new THREE.ConeGeometry(2.2, 2.6, 7);
+      for (let i = 0; i < options.towers; i++) {
+        const ang = (i / options.towers) * Math.PI * 2;
+        const tx = Math.cos(ang) * options.radius;
+        const tz = Math.sin(ang) * options.radius;
+        const tower = new THREE.Mesh(towerGeo, wallMat);
+        tower.position.set(tx, 3.1, tz);
+        tower.castShadow = true;
+        const cap = new THREE.Mesh(capGeo, roofMat);
+        cap.position.set(tx, 7.4, tz);
+        town.add(tower, cap);
+      }
+
+      const hall = new THREE.Mesh(
+        new THREE.BoxGeometry(options.hallSize, 5.2, options.hallSize * 1.25),
+        houseMat
+      );
+      hall.position.y = 2.6;
+      hall.castShadow = true;
+      town.add(hall);
+
+      const dome = new THREE.Mesh(
+        new THREE.SphereGeometry(options.hallSize * 0.42, 12, 10),
+        domeMat
+      );
+      dome.position.y = 5.6;
+      town.add(dome);
+
+      for (let j = 0; j < options.houses; j++) {
+        const a = j * 1.9 + 0.4;
+        const r = options.radius * 0.52;
+        const hx = Math.cos(a) * r;
+        const hz = Math.sin(a) * r;
+        const hut = new THREE.Mesh(new THREE.BoxGeometry(3.2, 2.2, 2.6), houseMat);
+        hut.position.set(hx, 1.1, hz);
+        hut.castShadow = true;
+        const hRoof = new THREE.Mesh(new THREE.ConeGeometry(2.4, 1.8, 4), roofMat);
+        hRoof.rotation.y = Math.PI / 4;
+        hRoof.position.set(hx, 3.0, hz);
+        town.add(hut, hRoof);
+      }
+
+      return town;
+    }
+
+    const novgorodTown = createSchematicTown(novgorodW.x, novgorodW.z, {
+      radius: 17,
+      towers: 6,
+      hallSize: 6.2,
+      houses: 5
+    });
+    const ladogaTown = createSchematicTown(ladogaW.x, ladogaW.z, {
+      radius: 12,
+      towers: 4,
+      hallSize: 4.5,
+      houses: 3
+    });
+    scene.add(novgorodTown, ladogaTown);
+
+    // Густые леса через InstancedMesh (увеличена плотность вдоль Ижоры, Тосны, Волхова и Приильменья)
+    const TREE_COUNT = 6200;
     const trunkGeo = new THREE.CylinderGeometry(0.45, 0.75, 3.2, 5);
     trunkGeo.translate(0, 1.6, 0);
     const trunkMat = new THREE.MeshStandardMaterial({ color: '#4d3724', roughness: 0.95 });
     applyFogShader(trunkMat);
 
-    const crownGeo = new THREE.ConeGeometry(3.1, 8.5, 6);
-    crownGeo.translate(0, 6.2, 0);
-    const crownMat = new THREE.MeshStandardMaterial({ color: '#2f542d', roughness: 0.88 });
+    const crownGeo = new THREE.ConeGeometry(3.35, 8.8, 6);
+    crownGeo.translate(0, 6.3, 0);
+    const crownMat = new THREE.MeshStandardMaterial({ color: '#2b5229', roughness: 0.88 });
     applyFogShader(crownMat);
 
     const trunksMesh = new THREE.InstancedMesh(trunkGeo, trunkMat, TREE_COUNT);
@@ -687,25 +844,31 @@
     const crownTint = new THREE.Color();
     let placedTrees = 0;
 
-    for (let attempt = 0; attempt < TREE_COUNT * 4 && placedTrees < TREE_COUNT; attempt++) {
-      const rx = (hash2(attempt * 1.37, 19.1) - 0.5) * (MAP_SIZE - 80);
-      const rz = (hash2(73.4, attempt * 2.11) - 0.5) * (MAP_SIZE - 80);
+    for (let attempt = 0; attempt < TREE_COUNT * 6 && placedTrees < TREE_COUNT; attempt++) {
+      const rx = (hash2(attempt * 1.37, 19.1) - 0.5) * (WORLD_W - 60);
+      const rz = (hash2(73.4, attempt * 2.11) - 0.5) * (WORLD_D - 60);
+
+      // Повышаем плотность леса в исторических лесных массивах (Ижора/Тосна, Волхов, Приильменье)
+      const clusterNoise = fbm(rx * 0.008 + 11, rz * 0.008 - 7, 2);
+      const nearForestBelt = (rz > -220 && rz < 340 && Math.abs(rx + 60) < 230) || (rz > 160 && rz < 430);
+      const densityThreshold = nearForestBelt ? 0.12 : 0.42;
+      if (clusterNoise < densityThreshold) continue;
+
       const ry = getTerrainHeight(rx, rz);
+      if (ry < WATER_Y + 0.9 || ry > 13.5) continue;
+      if (minDistToRivers(rx, rz) < 16) continue;
+      if (Math.hypot(rx - novgorodW.x, rz - novgorodW.z) < 25 || Math.hypot(rx - ladogaW.x, rz - ladogaW.z) < 21) continue;
 
-      // Не ставим деревья в воде, на самом берегу и на самой трассе пути
-      if (ry < WATER_Y + 1.2 || ry > 13.5) continue;
-      if (minDistToRivers(rx, rz) < 22) continue;
-
-      const scale = 0.75 + hash2(rx, rz) * 0.75;
+      const scale = 0.8 + hash2(rx, rz) * 0.78;
       dummy.position.set(rx, ry - 0.25, rz);
       dummy.rotation.y = hash2(rz, rx) * Math.PI * 2;
-      dummy.scale.set(scale, scale * (0.9 + hash2(rx * 2, rz) * 0.35), scale);
+      dummy.scale.set(scale, scale * (0.92 + hash2(rx * 2, rz) * 0.35), scale);
       dummy.updateMatrix();
 
       trunksMesh.setMatrixAt(placedTrees, dummy.matrix);
       crownsMesh.setMatrixAt(placedTrees, dummy.matrix);
 
-      crownTint.setHSL(0.29 + (hash2(rx + 5, rz) - 0.5) * 0.04, 0.36, 0.24 + hash2(rx, rz + 9) * 0.08);
+      crownTint.setHSL(0.29 + (hash2(rx + 5, rz) - 0.5) * 0.04, 0.38, 0.22 + hash2(rx, rz + 9) * 0.08);
       crownsMesh.setColorAt(placedTrees, crownTint);
       placedTrees++;
     }
@@ -740,13 +903,13 @@
         routeLine.geometry.dispose();
         routeLine.material.dispose();
       }
-      const pts2d = ROUTES[state.routeKey].points;
-      const pts3d = pts2d.map((p) => {
-        const h = getTerrainHeight(p.x, p.y);
-        return new THREE.Vector3(p.x, Math.max(WATER_Y + 0.6, h + 0.8), p.y);
+      const pts3d = ROUTES[state.routeKey].svgPoints.map(([sx, sy]) => {
+        const w = svgToWorld(sx, sy);
+        const h = getTerrainHeight(w.x, w.z);
+        return new THREE.Vector3(w.x, Math.max(WATER_Y + 0.6, h + 0.8), w.z);
       });
       currentCurve = new THREE.CatmullRomCurve3(pts3d);
-      const sampled = currentCurve.getPoints(140);
+      const sampled = currentCurve.getPoints(160);
       const geo = new THREE.BufferGeometry().setFromPoints(sampled);
       const mat = new THREE.LineBasicMaterial({ color: '#f2cf88' });
       routeLine = new THREE.Line(geo, mat);
@@ -754,7 +917,7 @@
     }
 
     function getCurrentPosition2D() {
-      if (!currentCurve) return new THREE.Vector2(85, 420);
+      if (!currentCurve) return new THREE.Vector2(novgorodW.x, novgorodW.z);
       const pt = currentCurve.getPointAt(state.progress);
       return new THREE.Vector2(pt.x, pt.z);
     }
@@ -795,7 +958,7 @@
         const pt = currentCurve.getPointAt(state.progress);
         const groundY = Math.max(WATER_Y + 0.4, getTerrainHeight(pt.x, pt.z));
         armyGroup.position.set(pt.x, groundY, pt.z);
-        revealAround(pt.x, pt.z, 105);
+        revealAround(pt.x, pt.z, 130);
 
         if (state.followArmy) {
           controls.target.lerp(new THREE.Vector3(pt.x, groundY + 4, pt.z), 0.18);
@@ -816,7 +979,53 @@
       syncVisuals();
     }
 
-    // Привязка UI
+    const mapCard = document.getElementById('map-card');
+    const fsBtn = document.getElementById('btn-fullscreen-toggle');
+
+    function resizeRendererToBox() {
+      if (!container.clientWidth || !container.clientHeight) return;
+      camera.aspect = container.clientWidth / container.clientHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(container.clientWidth, container.clientHeight);
+    }
+
+    function syncFullscreenButton() {
+      const active = Boolean(document.fullscreenElement || mapCard.classList.contains('is-fullscreen'));
+      fsBtn.textContent = active ? 'Свернуть экран' : 'На весь экран';
+      fsBtn.classList.toggle('active', active);
+      requestAnimationFrame(resizeRendererToBox);
+    }
+
+    async function toggleFullscreenMap() {
+      const isNativeFs = document.fullscreenElement === mapCard;
+      const isFallbackFs = mapCard.classList.contains('is-fullscreen');
+
+      if (isNativeFs) {
+        try { await document.exitFullscreen(); } catch (_) {}
+        mapCard.classList.remove('is-fullscreen');
+      } else if (isFallbackFs) {
+        mapCard.classList.remove('is-fullscreen');
+      } else {
+        mapCard.classList.add('is-fullscreen');
+        if (mapCard.requestFullscreen) {
+          try { await mapCard.requestFullscreen(); } catch (_) {}
+        }
+      }
+      syncFullscreenButton();
+    }
+
+    document.addEventListener('fullscreenchange', () => {
+      if (!document.fullscreenElement) mapCard.classList.remove('is-fullscreen');
+      syncFullscreenButton();
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && mapCard.classList.contains('is-fullscreen')) {
+        mapCard.classList.remove('is-fullscreen');
+        syncFullscreenButton();
+      }
+    });
+
     document.querySelectorAll('.route-btn').forEach((btn) => {
       btn.addEventListener('click', () => {
         const key = btn.dataset.route;
@@ -869,9 +1078,11 @@
     });
 
     document.getElementById('btn-reset-cam').addEventListener('click', () => {
-      camera.position.set(140, 210, 520);
-      controls.target.set(60, 0, 240);
+      camera.position.set(novgorodPos.x + 120, 240, novgorodPos.z + 240);
+      controls.target.set(novgorodPos.x, 0, novgorodPos.z - 120);
     });
+
+    fsBtn.addEventListener('click', toggleFullscreenMap);
 
     function updateRealClock() {
       const now = new Date();
@@ -879,12 +1090,7 @@
         `Реальное время (1:1): ${now.toLocaleTimeString('ru-RU')} • ${now.toLocaleDateString('ru-RU')}`;
     }
 
-    window.addEventListener('resize', () => {
-      if (!container.clientWidth || !container.clientHeight) return;
-      camera.aspect = container.clientWidth / container.clientHeight;
-      camera.updateProjectionMatrix();
-      renderer.setSize(container.clientWidth, container.clientHeight);
-    });
+    window.addEventListener('resize', resizeRendererToBox);
 
     loadState();
     rebuildRouteLine();
